@@ -3,6 +3,18 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [0.9.0] - 2026-12-16
+
+### Added
+- `demo --json` prints one structured object (`simulated`, per-scenario
+  `status`/`sends`/`sent`/`trace`, `poisoned_sent`, `poisoned_sends`)
+  so scripts can verify the poisoned run sent nothing without scraping
+  the text transcript; default output unchanged. Also available as
+  `python -m camelguard.demo --json`. Contributed in #12
+  (Brilliancoder), closing #10.
+- 1 more test (102 total): structured payload, per-scenario simulated
+  labels, and default output stays plain text.
+
 ## [0.8.0] - 2026-12-16
 
 ### Added
