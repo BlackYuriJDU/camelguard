@@ -76,6 +76,32 @@ class ValidatorTests(unittest.TestCase):
         with self.assertRaises(PlanError):
             validate_plan(plan, {})
 
+    def test_is_empty_rejects_non_null_arg_and_preserves_predicate_controls(self):
+        arm = (BindLiteral("result", Literal("ok")),)
+        with self.assertRaisesRegex(
+            PlanError, r"branch on 'x' \(is_empty\).*argument"
+        ):
+            validate_plan([
+                BindLiteral("x", Literal("text")),
+                BranchStep(predicate="is_empty", name="x", arg="ignored",
+                           then_steps=arm),
+            ], {})
+
+        controls = [
+            BranchStep(predicate="is_empty", name="x", then_steps=arm),
+            BranchStep(predicate="is_empty", name="x", arg=None,
+                       then_steps=arm),
+            BranchStep(predicate="equals_literal", name="x", arg="text",
+                       then_steps=arm),
+            BranchStep(predicate="count_gt", name="x", arg=0,
+                       then_steps=arm),
+            BranchStep(predicate="matches_regex", name="x", arg="text",
+                       then_steps=arm),
+        ]
+        for branch in controls:
+            with self.subTest(predicate=branch.predicate, arg=branch.arg):
+                validate_plan([BindLiteral("x", Literal("text")), branch], {})
+
     def test_interpolate_placeholder_must_be_declared_input(self):
         plan = [BindLiteral("x", Literal("a")),
                 InterpolateStep(name="y", template="{x} {secret}", inputs=("x",))]
