@@ -282,6 +282,47 @@ class TestValidatePlan(unittest.TestCase):
         )
         self.assertEqual(code, 0)
 
+    def test_whitespace_binding_names_exit_2(self):
+        plans = (
+            [{"type": "bind", "name": " ", "literal": "x"}],
+            [{"type": "bind", "name": " q ", "literal": "x"}],
+            [{"type": "call", "name": " msg", "tool": "read_inbox",
+              "args": {}}],
+            [{"type": "bind", "name": "q", "literal": "x"},
+             {"type": "extract", "name": "e ", "source": "q",
+              "schema": {"sender": "str"}}],
+            [{"type": "bind", "name": "q", "literal": "x"},
+             {"type": "interpolate", "name": " body",
+              "template": "hi", "inputs": []}],
+            [{"type": "ask", "name": "\tok", "prompt": "Send?",
+              "inputs": []}],
+            [{"type": "bind", "name": "q", "literal": "x"},
+             {"type": "branch", "predicate": "is_empty", "name": " q",
+              "arg": None, "then": [], "else": []}],
+        )
+        for plan in plans:
+            code, out, err = self.run_validate(plan, ["read_inbox"])
+            self.assertEqual(code, 2, plan)
+            self.assertEqual(out, "")
+            self.assertIn("binding name", err)
+        # Internal spaces are part of the name and stay valid.
+        code, _, _ = self.run_validate(
+            [{"type": "bind", "name": "my query", "literal": "x"}],
+            ["read_inbox"],
+        )
+        self.assertEqual(code, 0)
+
+    def test_whitespace_binding_name_json_failure(self):
+        code, out, err = self.run_validate(
+            [{"type": "bind", "name": " q ", "literal": "x"}],
+            ["read_inbox"], as_json=True,
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "")
+        payload = json.loads(out)
+        self.assertIs(payload["valid"], False)
+        self.assertIn("surrounding whitespace", payload["error"])
+
     def test_whitespace_tool_names_json_failure(self):
         code, out, err = self.run_validate(
             VALID_PLAN, [" read_inbox"], as_json=True

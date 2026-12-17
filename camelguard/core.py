@@ -156,8 +156,26 @@ def validate_plan(plan: list, tools: dict) -> None:
             if name not in bound:
                 raise PlanError(f"unbound name: {name}")
 
+        def check_binding_name(name) -> None:
+            # Matching is exact, so a padded name only works if every
+            # reference repeats the padding; one unpadded reference then
+            # fails as "unbound", which reads like a missing binding
+            # rather than a typo. Reject up front, like tool names and
+            # policy rule ids. Internal spaces stay part of the name.
+            if not isinstance(name, str) or not name.strip():
+                raise PlanError(
+                    f"binding name must be a non-empty, non-whitespace "
+                    f"string, got {name!r}"
+                )
+            if name != name.strip():
+                raise PlanError(
+                    f"binding name {name!r} must not have surrounding "
+                    f"whitespace"
+                )
+
         for step in steps:
             if isinstance(step, BindLiteral):
+                check_binding_name(step.name)
                 bound.add(step.name)
             elif isinstance(step, CallStep):
                 if step.tool not in tools:
@@ -167,6 +185,7 @@ def validate_plan(plan: list, tools: dict) -> None:
                         need(ref)
                     elif not isinstance(ref, Literal):
                         raise PlanError(f"bad arg reference: {ref!r}")
+                check_binding_name(step.name)
                 bound.add(step.name)
             elif isinstance(step, ExtractStep):
                 need(step.source_name)
@@ -175,6 +194,7 @@ def validate_plan(plan: list, tools: dict) -> None:
                 unknown = set(step.schema.values()) - SCHEMA_TYPES
                 if unknown:
                     raise PlanError(f"unknown schema type: {sorted(unknown)}")
+                check_binding_name(step.name)
                 bound.add(step.name)
                 for fname in step.schema:
                     bound.add(f"{step.name}.{fname}")
@@ -187,14 +207,17 @@ def validate_plan(plan: list, tools: dict) -> None:
                     raise PlanError(
                         f"template placeholders not in inputs: {sorted(undeclared)}"
                     )
+                check_binding_name(step.name)
                 bound.add(step.name)
             elif isinstance(step, AskStep):
                 for name in step.inputs:
                     need(name)
+                check_binding_name(step.name)
                 bound.add(step.name)
             elif isinstance(step, BranchStep):
                 if step.predicate not in PREDICATES:
                     raise PlanError(f"unknown predicate: {step.predicate}")
+                check_binding_name(step.name)
                 need(step.name)
                 if step.predicate == "matches_regex":
                     try:

@@ -148,7 +148,13 @@ to schema. A repeated tool name in a list form is rejected
 handler would win is ambiguous; duplicate JSON object keys in
 either input (the name-to-schema tools map, a plan step, or any
 nested object) are likewise rejected with exit 2, naming the
-duplicated key, instead of keeping only the last value. `--json` prints `{"valid": true, "steps": N, "tools":
+duplicated key, instead of keeping only the last value. A
+whitespace-only or whitespace-padded binding name (bind, call,
+extract, interpolate, ask, or a branch reference) is rejected the
+same way, naming the name: matching is exact, so a padded name
+only works if every reference repeats the padding, and one
+unpadded reference would otherwise fail as a confusing unbound
+name. Internal spaces stay part of the name. `--json` prints `{"valid": true, "steps": N, "tools":
 [...]}` on success and `{"valid": false, "error": "<message>"}` on
 stdout for an invalid plan or tool set (same for `check-policy`:
 invalid or weakening policy), so a CI step piping input in can
@@ -184,7 +190,7 @@ also provides a `camelguard` console script with the same commands.
 python -m unittest discover -s tests
 ```
 
-126 deterministic tests, no live LLM: validator rejections, tag
+128 deterministic tests, no live LLM: validator rejections, tag
 propagation, each policy rule with a paired safe control, extract
 schema failure, undeclared-tool defaults, planner JSON round-trip
 and rejection cases, TOML policy config (allow rules cannot weaken

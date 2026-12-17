@@ -3,6 +3,22 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [0.10.9] - 2026-12-17
+
+### Fixed
+- Plan validation rejects whitespace-only or whitespace-padded
+  binding names (e.g. `" "` or `" q "`) on bind, call, extract,
+  interpolate and ask steps, and on a branch reference, with exit 2
+  naming the offending name. Matching is exact, so a padded name
+  only worked if every reference repeated the padding; one unpadded
+  reference failed as an unbound name, which reads like a missing
+  binding rather than a typo. Normal names, including internal
+  spaces, are unchanged, and `--json` failure output stays one
+  structured object on stdout. Closes #29.
+- 2 more tests (128 total): whitespace binding names across every
+  name-carrying step type with an internal-space control, and the
+  structured `--json` failure.
+
 ## [0.10.8] - 2026-12-17
 
 ### Fixed
