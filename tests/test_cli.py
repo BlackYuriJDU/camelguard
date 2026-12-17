@@ -501,6 +501,35 @@ class TestValidatePlan(unittest.TestCase):
                 )
                 self.assertEqual(code, 0, err)
 
+    def test_count_gt_negative_arg_exit_2_text_json_and_controls(self):
+        branch = {"type": "branch", "predicate": "count_gt", "name": "x",
+                  "arg": -1,
+                  "then": [{"type": "bind", "name": "v", "literal": "b"}],
+                  "else": []}
+        plan = [{"type": "bind", "name": "x", "literal": "a"}, branch]
+
+        code, out, err = self.run_validate(plan, ["read_inbox"])
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("branch on 'x' (count_gt)", err)
+        self.assertIn("got -1", err)
+
+        code, out, err = self.run_validate(plan, ["read_inbox"], as_json=True)
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "")
+        payload = json.loads(out)
+        self.assertIs(payload["valid"], False)
+        self.assertIn("branch on 'x' (count_gt)", payload["error"])
+
+        for arg in (0, 2):
+            with self.subTest(arg=arg):
+                code, _, err = self.run_validate(
+                    [{"type": "bind", "name": "x", "literal": "a"},
+                     dict(branch, arg=arg)],
+                    ["read_inbox"],
+                )
+                self.assertEqual(code, 0, err)
+
     def test_whitespace_extract_schema_field_name_json_failure(self):
         code, out, err = self.run_validate(
             [{"type": "bind", "name": "q", "literal": "x"},

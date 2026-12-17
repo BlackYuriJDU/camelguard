@@ -168,7 +168,9 @@ is whitespace-only is likewise rejected with exit 2 naming the step
 and prompt, so a human approver is never shown a blank prompt (normal
 prompts, including spaces around real text, stay valid). An `is_empty`
 branch rejects a non-null `arg`, since that predicate never reads an
-argument. `--json` prints `{"valid": true, "steps": N, "tools":
+argument, and a `count_gt` branch rejects a negative `arg`, since
+`len(data) > -1` fires for every value including empty ones (`arg: 0`
+and positive thresholds stay valid). `--json` prints `{"valid": true, "steps": N, "tools":
 [...]}` on success and `{"valid": false, "error": "<message>"}` on
 stdout for an invalid plan or tool set (same for `check-policy`:
 invalid or weakening policy), so a CI step piping input in can

@@ -275,6 +275,14 @@ def validate_plan(plan: list, tools: dict) -> None:
                     not isinstance(step.arg, int) or isinstance(step.arg, bool)
                 ):
                     raise PlanError("count_gt requires an int argument")
+                if step.predicate == "count_gt" and step.arg < 0:
+                    # len(data) > -1 is true for every value, including
+                    # empty ones: a negative threshold is a planner bug,
+                    # not a branch that can ever discriminate.
+                    raise PlanError(
+                        f"branch on {step.name!r} (count_gt) arg must be "
+                        f"non-negative, got {step.arg}"
+                    )
                 if not step.then_steps and not step.else_steps:
                     # A branch that can do nothing on either path is a
                     # planner bug. One empty arm stays valid: a

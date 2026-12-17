@@ -3,6 +3,16 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- Plan validation rejects a `count_gt` branch with a negative `arg`,
+  naming the branch, predicate, and offending value before execution:
+  `len(data) > -1` is true for every value, so the branch could never
+  discriminate. `arg: 0` and positive ints stay valid, and the
+  existing bool/non-int rejection is unchanged. Text and structured
+  JSON failures both exit 2. Closes #41.
+
 ## [0.10.15] - 2026-12-17
 
 ### Fixed

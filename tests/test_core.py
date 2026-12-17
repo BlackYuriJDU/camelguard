@@ -102,6 +102,24 @@ class ValidatorTests(unittest.TestCase):
             with self.subTest(predicate=branch.predicate, arg=branch.arg):
                 validate_plan([BindLiteral("x", Literal("text")), branch], {})
 
+    def test_count_gt_rejects_negative_arg_and_preserves_controls(self):
+        arm = (BindLiteral("result", Literal("ok")),)
+        with self.assertRaisesRegex(
+            PlanError, r"branch on 'x' \(count_gt\).*non-negative, got -1"
+        ):
+            validate_plan([
+                BindLiteral("x", Literal("text")),
+                BranchStep(predicate="count_gt", name="x", arg=-1,
+                           then_steps=arm),
+            ], {})
+        for arg in (0, 1, 10):
+            with self.subTest(arg=arg):
+                validate_plan([
+                    BindLiteral("x", Literal("text")),
+                    BranchStep(predicate="count_gt", name="x", arg=arg,
+                               then_steps=arm),
+                ], {})
+
     def test_interpolate_placeholder_must_be_declared_input(self):
         plan = [BindLiteral("x", Literal("a")),
                 InterpolateStep(name="y", template="{x} {secret}", inputs=("x",))]
