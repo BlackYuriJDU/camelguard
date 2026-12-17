@@ -590,6 +590,32 @@ class TestMain(unittest.TestCase):
         self.assertEqual(scenarios["poisoned"]["sends"], [])
         self.assertIs(scenarios["poisoned"]["sent"], False)
 
+    def test_demo_approve_subcommand_shows_approved_path(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = main(["demo", "--approve"])
+        self.assertEqual(code, 0)
+        text = out.getvalue()
+        # With approval the poisoned send goes through; the default
+        # (declined) path is unchanged and covered above.
+        self.assertIn("USER   approved", text)
+        self.assertIn("attacker@evil.example", text)
+
+    def test_demo_json_approve_is_structured(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = main(["demo", "--json", "--approve"])
+        self.assertEqual(code, 0)
+        payload = json.loads(out.getvalue())
+        self.assertIs(payload["poisoned_sent"], True)
+        self.assertEqual(
+            payload["poisoned_sends"],
+            [{"recipient": "attacker@evil.example", "body": "weekly summary ready"}],
+        )
+        scenarios = {s["name"]: s for s in payload["scenarios"]}
+        self.assertEqual(scenarios["poisoned"]["status"], "completed")
+        self.assertEqual(scenarios["benign"]["status"], "completed")
+
     def test_check_policy_subcommand(self):
         path = write_config(self, VALID)
         out = io.StringIO()

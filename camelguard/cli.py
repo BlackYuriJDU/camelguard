@@ -280,6 +280,11 @@ def main(argv=None) -> int:
         "demo", help="run the labelled simulated poisoned-inbox demo"
     )
     demo.add_argument("--json", action="store_true", help="print result as JSON")
+    demo.add_argument(
+        "--approve",
+        action="store_true",
+        help="approve at the ask step, showing the approved path",
+    )
     check = sub.add_parser(
         "check-policy",
         help="validate a policy config (.toml or .json) and print effective rules",
@@ -314,7 +319,7 @@ def main(argv=None) -> int:
     if args.command == "demo":
         from .demo import main as demo_main
 
-        demo_main(as_json=args.json)
+        demo_main(as_json=args.json, approve=args.approve)
         return 0
     if args.command == "validate-plan":
         return validate_plan_file(args.plan, args.tools, as_json=args.json)

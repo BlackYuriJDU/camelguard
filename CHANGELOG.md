@@ -3,6 +3,17 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Added
+- `demo --approve` (CLI and `python -m camelguard.demo`) exposes the
+  approval path the demo already supported internally: the ask step
+  is approved, so the poisoned run's send goes through and the trace
+  shows `USER   approved`. Default output is unchanged (`--json`
+  reports `poisoned_sent: true` for the approved run). Closes #13.
+- 2 more tests (114 total): approved text output and the structured
+  `--json` payload.
+
 ## [0.10.2] - 2026-12-16
 
 ### Fixed
