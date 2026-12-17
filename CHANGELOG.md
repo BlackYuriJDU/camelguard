@@ -3,6 +3,20 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [0.10.14] - 2026-12-17
+
+### Fixed
+- Plan validation rejects an empty plan (`[]` or `{"steps": []}`)
+  and a branch whose `then` and `else` arms are both empty, with
+  exit 2 naming the branch and predicate, so a planner bug that
+  can do nothing no longer passes the pre-execution gate silently.
+  A branch with exactly one empty arm stays valid (one-sided
+  conditional), and `--json` failure output stays one structured
+  object on stdout. Closes #38.
+- 3 more tests (141 total): both rejections in `validate_plan`,
+  CLI exit 2 + one-empty-arm control, and the structured `--json`
+  failure.
+
 ## [0.10.13] - 2026-12-17
 
 ### Fixed

@@ -208,6 +208,30 @@ class ValidatorTests(unittest.TestCase):
                     {"read_inbox": tool},
                 )
 
+    def test_empty_plan_and_both_empty_branch_rejected(self):
+        tool, calls = counting_tool(output="text")
+        with self.assertRaisesRegex(PlanError, "plan has no steps"):
+            Interpreter({"read_inbox": tool}).run([])
+        both_empty = [
+            BindLiteral("x", Literal("a")),
+            BranchStep(predicate="is_empty", name="x",
+                       then_steps=(), else_steps=()),
+        ]
+        with self.assertRaisesRegex(PlanError, "branch on 'x'.*empty then and else"):
+            Interpreter({"read_inbox": tool}).run(both_empty)
+        self.assertEqual(calls, [])
+        # Controls: exactly one empty arm stays valid, either side.
+        for then_steps, else_steps in (
+            ((BindLiteral("v", Literal("b")),), ()),
+            ((), (BindLiteral("v", Literal("b")),)),
+        ):
+            validate_plan(
+                [BindLiteral("x", Literal("a")),
+                 BranchStep(predicate="is_empty", name="x",
+                            then_steps=then_steps, else_steps=else_steps)],
+                {"read_inbox": tool},
+            )
+
 
 class TagPropagationTests(unittest.TestCase):
     def test_interpolate_joins_untrusted_and_max_confidentiality(self):

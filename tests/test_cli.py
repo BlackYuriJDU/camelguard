@@ -441,6 +441,37 @@ class TestValidatePlan(unittest.TestCase):
         self.assertIs(payload["valid"], False)
         self.assertIn("ask step 'ok' prompt", payload["error"])
 
+    def test_empty_plan_and_both_empty_branch_exit_2(self):
+        branch = {"type": "branch", "predicate": "is_empty", "name": "x",
+                  "then": [], "else": []}
+        cases = [
+            ([], "plan has no steps"),
+            ([{"type": "bind", "name": "x", "literal": "a"}, branch],
+             "branch on 'x'"),
+        ]
+        for plan, needle in cases:
+            with self.subTest(needle=needle):
+                code, out, err = self.run_validate(plan, ["read_inbox"])
+                self.assertEqual(code, 2)
+                self.assertEqual(out, "")
+                self.assertIn(needle, err)
+        # Control: exactly one empty arm stays valid.
+        one_empty = dict(branch, then=[{"type": "bind", "name": "v",
+                                         "literal": "b"}])
+        code, _, err = self.run_validate(
+            [{"type": "bind", "name": "x", "literal": "a"}, one_empty],
+            ["read_inbox"],
+        )
+        self.assertEqual(code, 0, err)
+
+    def test_empty_plan_json_failure(self):
+        code, out, err = self.run_validate([], ["read_inbox"], as_json=True)
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "")
+        payload = json.loads(out)
+        self.assertIs(payload["valid"], False)
+        self.assertIn("plan has no steps", payload["error"])
+
     def test_whitespace_extract_schema_field_name_json_failure(self):
         code, out, err = self.run_validate(
             [{"type": "bind", "name": "q", "literal": "x"},

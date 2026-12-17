@@ -149,6 +149,11 @@ SCHEMA_TYPES = {"str", "int", "bool"}
 
 
 def validate_plan(plan: list, tools: dict) -> None:
+    if not plan:
+        # An empty plan is a planner bug, not a no-op success: the
+        # pre-execution gate should say so instead of passing silently.
+        raise PlanError("plan has no steps")
+
     def walk(steps, bound: set) -> set:
         bound = set(bound)
 
@@ -265,6 +270,14 @@ def validate_plan(plan: list, tools: dict) -> None:
                     not isinstance(step.arg, int) or isinstance(step.arg, bool)
                 ):
                     raise PlanError("count_gt requires an int argument")
+                if not step.then_steps and not step.else_steps:
+                    # A branch that can do nothing on either path is a
+                    # planner bug. One empty arm stays valid: a
+                    # one-sided conditional is legitimate.
+                    raise PlanError(
+                        f"branch on {step.name!r} ({step.predicate}) has "
+                        f"empty then and else arms"
+                    )
                 # Arms are scoped: a name bound in one arm is not visible
                 # in the other, and only names bound in BOTH arms (or
                 # before the branch) are visible after it. Otherwise the
