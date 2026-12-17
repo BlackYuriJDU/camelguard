@@ -167,6 +167,35 @@ class PolicyConfigTests(unittest.TestCase):
         self.assertEqual(rule.args, ("recipient",))
 
 
+    def test_padded_tool_class_and_arg_rejected(self):
+        # Matching is exact, so " send " can never match: reject instead
+        # of silently trimming or keeping a dead rule.
+        for field in ("tool_class", "arg"):
+            for value in ([" send "], ["send", "export "], " send "):
+                bad = {"rule": [{"id": "a", "decision": "block",
+                                 "when": {field: value}}]}
+                with self.subTest(field=field, value=value):
+                    with self.assertRaisesRegex(
+                        PolicyConfigError,
+                        f"rule a: {field} entry .* surrounding whitespace",
+                    ):
+                        load_policy_dict(bad)
+        if sys.version_info >= (3, 11):
+            with self.assertRaisesRegex(
+                PolicyConfigError, "rule a: tool_class entry .* surrounding whitespace"
+            ):
+                load_policy_toml(
+                    '[[rule]]\nid="a"\ndecision="block"\n[rule.when]\ntool_class=[" send "]\n'
+                )
+        # Valid control: unpadded entries load unchanged.
+        policy = load_policy_dict({"rule": [{
+            "id": "a", "decision": "block",
+            "when": {"tool_class": ["send"], "arg": "recipient"}}]})
+        rule = policy.rules[-1]
+        self.assertEqual(rule.tool_classes, ("send",))
+        self.assertEqual(rule.args, ("recipient",))
+
+
 class McpTests(unittest.TestCase):
     def client(self, log):
         return McpStdioClient([sys.executable, FAKE, log], timeout=10).start()
