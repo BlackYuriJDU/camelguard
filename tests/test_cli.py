@@ -469,6 +469,24 @@ class TestJsonFailures(unittest.TestCase):
         code, out, err = self.run_check(write_config(self, json.dumps(config)))
         self.assert_json_failure(code, out, err, "rule a: tool_class")
 
+    def test_whitespace_tool_class_and_arg_json_failure(self):
+        for field, value in (
+            ("tool_class", [" "]),
+            ("tool_class", " "),
+            ("arg", ["recipient", "\t"]),
+            ("arg", " "),
+        ):
+            config = {"rule": [{"id": "a", "decision": "block",
+                                "when": {field: value}}]}
+            with self.subTest(field=field, value=value):
+                path = write_config(self, json.dumps(config))
+                code, out, err = self.run_check(path, as_json=True)
+                self.assert_json_failure(code, out, err, f"rule a: {field}")
+                code, out, err = self.run_check(path, as_json=False)
+                self.assertEqual(code, 2)
+                self.assertEqual(out, "")
+                self.assertIn(f"rule a: {field}", err)
+
     def test_unknown_tool_json_failure(self):
         code, out, err = self.run_validate(VALID_PLAN, ["read_inbox"])
         self.assert_json_failure(

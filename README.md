@@ -168,9 +168,9 @@ object keys in a policy config (top level or nested, file or stdin)
 are rejected with exit 2 naming the duplicated key, so a repeated
 `rule` key cannot silently drop a block rule; TOML already rejects
 duplicates natively. An empty `tool_class`/`arg` list or an
-empty-string entry is rejected the same way (exit 2 naming the rule
+empty or whitespace-only string entry is rejected the same way (exit 2 naming the rule
 and field): an empty list means "any tool"/"any arg" — omit the
-field for that — and an empty-string entry can never match, so both
+field for that — and an empty or whitespace-only entry can never match, so both
 are config errors, not rules. A config `allow`
 rule that overlaps a default block/ask rule is rejected as a
 weakening attempt rather than silently ignored. Exit codes: `0`
@@ -184,7 +184,7 @@ also provides a `camelguard` console script with the same commands.
 python -m unittest discover -s tests
 ```
 
-116 deterministic tests, no live LLM: validator rejections, tag
+118 deterministic tests, no live LLM: validator rejections, tag
 propagation, each policy rule with a paired safe control, extract
 schema failure, undeclared-tool defaults, planner JSON round-trip
 and rejection cases, TOML policy config (allow rules cannot weaken
