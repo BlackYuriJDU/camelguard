@@ -3,6 +3,19 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- `load_policy_dict` / `load_policy_toml` (and `check-policy` for file
+  and stdin) now reject whitespace-only or padded rule `id` values
+  (e.g. `" "` or `" x "`) with `PolicyConfigError` naming the rule
+  index/id and exit 2. Normal ids (including internal spaces, hyphens,
+  and underscores) load unchanged, and duplicate-id and
+  default-collision checks are unchanged. Closes #24.
+- 2 more tests (122 total): whitespace-only and padded rule ids in
+  dict and TOML forms with valid controls, plus `check-policy` file
+  and stdin failure paths.
+
 ## [0.10.5] - 2026-12-16
 
 ### Fixed

@@ -127,8 +127,14 @@ def _parse_rule(raw, index: int) -> Rule:
     if unknown:
         raise PolicyConfigError(f"rule {index}: unknown keys {sorted(unknown)}")
     rule_id = raw.get("id")
-    if not isinstance(rule_id, str) or not rule_id:
-        raise PolicyConfigError(f"rule {index}: id must be a non-empty string")
+    if not isinstance(rule_id, str) or not rule_id.strip():
+        raise PolicyConfigError(
+            f"rule {index}: id must be a non-empty, non-whitespace string"
+        )
+    if rule_id != rule_id.strip():
+        raise PolicyConfigError(
+            f"rule {index}: id {rule_id!r} must not have surrounding whitespace"
+        )
     decision = raw.get("decision")
     if decision not in DECISIONS:
         raise PolicyConfigError(
