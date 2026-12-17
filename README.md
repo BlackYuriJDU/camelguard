@@ -154,7 +154,10 @@ extract, interpolate, ask, or a branch reference) is rejected the
 same way, naming the name: matching is exact, so a padded name
 only works if every reference repeats the padding, and one
 unpadded reference would otherwise fail as a confusing unbound
-name. Internal spaces stay part of the name. `--json` prints `{"valid": true, "steps": N, "tools":
+name. An empty, whitespace-only, or whitespace-padded extract
+schema field name is rejected the same way, since field names
+become `<step>.<field>` bindings. Internal spaces stay part of
+the name. `--json` prints `{"valid": true, "steps": N, "tools":
 [...]}` on success and `{"valid": false, "error": "<message>"}` on
 stdout for an invalid plan or tool set (same for `check-policy`:
 invalid or weakening policy), so a CI step piping input in can

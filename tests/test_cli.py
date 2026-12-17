@@ -312,6 +312,38 @@ class TestValidatePlan(unittest.TestCase):
         )
         self.assertEqual(code, 0)
 
+    def test_whitespace_extract_schema_field_names_exit_2(self):
+        for schema in ({"": "int"}, {" ": "str"}, {" sender ": "str"},
+                       {"sender\t": "str"}):
+            plan = [{"type": "bind", "name": "q", "literal": "x"},
+                    {"type": "extract", "name": "e", "source": "q",
+                     "schema": schema}]
+            code, out, err = self.run_validate(plan, ["read_inbox"])
+            self.assertEqual(code, 2, schema)
+            self.assertEqual(out, "")
+            self.assertIn("extract schema field name", err)
+        # Internal spaces are part of the field name and stay valid.
+        code, _, _ = self.run_validate(
+            [{"type": "bind", "name": "q", "literal": "x"},
+             {"type": "extract", "name": "e", "source": "q",
+              "schema": {"sender name": "str"}}],
+            ["read_inbox"],
+        )
+        self.assertEqual(code, 0)
+
+    def test_whitespace_extract_schema_field_name_json_failure(self):
+        code, out, err = self.run_validate(
+            [{"type": "bind", "name": "q", "literal": "x"},
+             {"type": "extract", "name": "e", "source": "q",
+              "schema": {" sender ": "str"}}],
+            ["read_inbox"], as_json=True,
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "")
+        payload = json.loads(out)
+        self.assertIs(payload["valid"], False)
+        self.assertIn("surrounding whitespace", payload["error"])
+
     def test_whitespace_binding_name_json_failure(self):
         code, out, err = self.run_validate(
             [{"type": "bind", "name": " q ", "literal": "x"}],

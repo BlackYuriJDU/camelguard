@@ -3,6 +3,21 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [0.10.10] - 2026-12-17
+
+### Fixed
+- Plan validation rejects empty, whitespace-only, or
+  whitespace-padded extract schema field names (e.g. `""` or
+  `" sender "`) with exit 2 naming the field. Field names become
+  `<step>.<field>` bindings, so a padded field only bound under the
+  padded name and the natural reference failed as an unbound name,
+  which reads like a missing field rather than a typo. Normal field
+  names, including internal spaces, are unchanged, and `--json`
+  failure output stays one structured object on stdout. Closes #30.
+- 2 more tests (130 total): empty/whitespace/padded schema field
+  names with an internal-space control, and the structured `--json`
+  failure.
+
 ## [0.10.9] - 2026-12-17
 
 ### Fixed

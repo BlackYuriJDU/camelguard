@@ -194,6 +194,22 @@ def validate_plan(plan: list, tools: dict) -> None:
                 unknown = set(step.schema.values()) - SCHEMA_TYPES
                 if unknown:
                     raise PlanError(f"unknown schema type: {sorted(unknown)}")
+                for fname in step.schema:
+                    # Field names become "<step>.<field>" bindings, so
+                    # the same exact-matching trap applies: a padded
+                    # field only binds under the padded name and the
+                    # natural reference fails as unbound.
+                    if not isinstance(fname, str) or not fname.strip():
+                        raise PlanError(
+                            f"extract schema field name must be a "
+                            f"non-empty, non-whitespace string, "
+                            f"got {fname!r}"
+                        )
+                    if fname != fname.strip():
+                        raise PlanError(
+                            f"extract schema field name {fname!r} must "
+                            f"not have surrounding whitespace"
+                        )
                 check_binding_name(step.name)
                 bound.add(step.name)
                 for fname in step.schema:
