@@ -137,7 +137,9 @@ calls; the plan is never executed. It prints the step count
 (branch arms included) and the tools the plan calls. `tools.json`
 may be a list of names, a list of MCP-style `{"name": ...}` objects,
 `{"tools": [...]}` wrapping either, or an object mapping tool name
-to schema. `--json` prints `{"valid": true, "steps": N, "tools":
+to schema. A repeated tool name in a list form is rejected
+(exit 2) rather than silently deduped, since which schema or
+handler would win is ambiguous. `--json` prints `{"valid": true, "steps": N, "tools":
 [...]}` on success and `{"valid": false, "error": "<message>"}` on
 stdout for an invalid plan or tool set (same for `check-policy`:
 invalid or weakening policy), so a CI step piping input in can
@@ -165,7 +167,7 @@ also provides a `camelguard` console script with the same commands.
 python -m unittest discover -s tests
 ```
 
-102 deterministic tests, no live LLM: validator rejections, tag
+104 deterministic tests, no live LLM: validator rejections, tag
 propagation, each policy rule with a paired safe control, extract
 schema failure, undeclared-tool defaults, planner JSON round-trip
 and rejection cases, TOML policy config (allow rules cannot weaken

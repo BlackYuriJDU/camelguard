@@ -224,6 +224,27 @@ class TestValidatePlan(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("invalid plan", err)
 
+    def test_duplicate_tool_names_exit_2(self):
+        for tools in (
+            ["read_inbox", "send_email", "read_inbox"],
+            {"tools": [{"name": "read_inbox"}, {"name": "read_inbox"}]},
+            ["read_inbox", {"name": "read_inbox"}, "send_email"],
+        ):
+            code, out, err = self.run_validate(VALID_PLAN, tools)
+            self.assertEqual(code, 2)
+            self.assertEqual(out, "")
+            self.assertIn("duplicate tool name: read_inbox", err)
+
+    def test_duplicate_tool_names_json_failure(self):
+        code, out, err = self.run_validate(
+            VALID_PLAN, ["read_inbox", "read_inbox"], as_json=True
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "")
+        payload = json.loads(out)
+        self.assertIs(payload["valid"], False)
+        self.assertIn("duplicate tool name: read_inbox", payload["error"])
+
     def test_missing_plan_file_exits_1(self):
         out, err = io.StringIO(), io.StringIO()
         with redirect_stdout(out), redirect_stderr(err):

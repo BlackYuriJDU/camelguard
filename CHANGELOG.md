@@ -3,6 +3,20 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [0.10.0] - 2026-12-16
+
+### Fixed
+- `validate-plan` rejects duplicate tool names in a tools list
+  (plain names, MCP-style `{"name": ...}` objects, or a mix, with
+  or without the `{"tools": [...]}` wrapper) with exit 2 instead
+  of silently deduping them; which schema/handler would win was
+  ambiguous. Same principle as duplicate policy rule ids. The
+  name -> schema map form is unchanged (JSON object keys cannot
+  repeat), as are `--json` failure output and all other exit
+  codes.
+- 2 more tests (104 total): duplicate rejection across all list
+  shapes and the structured `--json` failure.
+
 ## [0.9.0] - 2026-12-16
 
 ### Added

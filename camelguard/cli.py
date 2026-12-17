@@ -175,13 +175,19 @@ def _tool_names(data) -> set:
         names = set()
         for entry in data:
             if isinstance(entry, str):
-                names.add(entry)
+                name = entry
             elif isinstance(entry, dict) and isinstance(entry.get("name"), str):
-                names.add(entry["name"])
+                name = entry["name"]
             else:
                 raise PlanError(
                     "tools list entries must be names or {\"name\": ...} objects"
                 )
+            # A repeated name is ambiguous (which schema/handler
+            # wins?), so reject it like duplicate policy rule ids
+            # instead of silently deduping.
+            if name in names:
+                raise PlanError(f"duplicate tool name: {name}")
+            names.add(name)
     else:
         raise PlanError(
             "tools must be a list of names, {\"tools\": [...]}, "
