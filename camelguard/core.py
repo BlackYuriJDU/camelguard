@@ -261,6 +261,11 @@ def validate_plan(plan: list, tools: dict) -> None:
                     raise PlanError(f"unknown predicate: {step.predicate}")
                 check_binding_name(step.name)
                 need(step.name)
+                if step.predicate == "is_empty" and step.arg is not None:
+                    raise PlanError(
+                        f"branch on {step.name!r} (is_empty) must not have "
+                        f"an argument"
+                    )
                 if step.predicate == "matches_regex":
                     try:
                         re.compile(step.arg)
