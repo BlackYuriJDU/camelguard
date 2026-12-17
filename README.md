@@ -157,7 +157,11 @@ tools for `validate-plan`, the config for `check-policy`, where
 planner output pipes straight into validation with no temp file.
 
 `check-policy` validates a policy config and prints the effective
-rules (the four defaults plus your config rules). A config `allow`
+rules (the four defaults plus your config rules). Duplicate JSON
+object keys in a policy config (top level or nested, file or stdin)
+are rejected with exit 2 naming the duplicated key, so a repeated
+`rule` key cannot silently drop a block rule; TOML already rejects
+duplicates natively. A config `allow`
 rule that overlaps a default block/ask rule is rejected as a
 weakening attempt rather than silently ignored. Exit codes: `0`
 valid, `1` an input file unreadable, `2` invalid or weakening
@@ -170,7 +174,7 @@ also provides a `camelguard` console script with the same commands.
 python -m unittest discover -s tests
 ```
 
-108 deterministic tests, no live LLM: validator rejections, tag
+112 deterministic tests, no live LLM: validator rejections, tag
 propagation, each policy rule with a paired safe control, extract
 schema failure, undeclared-tool defaults, planner JSON round-trip
 and rejection cases, TOML policy config (allow rules cannot weaken

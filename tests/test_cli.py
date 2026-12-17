@@ -81,6 +81,36 @@ class TestCheckPolicy(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("invalid policy", err)
 
+    def test_duplicate_top_level_keys_exit_2(self):
+        # The second "rule" must not silently drop the block rule.
+        payload = (
+            '{"rule": [{"id": "a", "decision": "block",'
+            ' "when": {"tool_class": "send"}}], "rule": []}'
+        )
+        code, out, err = self.run_check(write_config(self, payload))
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("duplicate JSON key: rule", err)
+
+    def test_duplicate_nested_keys_exit_2(self):
+        payload = (
+            '{"rule": [{"id": "a", "id": "b", "decision": "block",'
+            ' "when": {"tool_class": "send"}}]}'
+        )
+        code, _, err = self.run_check(write_config(self, payload))
+        self.assertEqual(code, 2)
+        self.assertIn("duplicate JSON key: id", err)
+
+    def test_duplicate_keys_json_failure(self):
+        code, out, err = self.run_check(
+            write_config(self, '{"rule": [], "rule": []}'), as_json=True
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "")
+        payload = json.loads(out)
+        self.assertFalse(payload["valid"])
+        self.assertIn("duplicate JSON key: rule", payload["error"])
+
     def test_invalid_rule_exits_2(self):
         bad = {"rule": [{"id": "x", "decision": "maybe", "when": {"trust": "trusted"}}]}
         code, _, err = self.run_check(write_config(self, bad))
@@ -322,6 +352,14 @@ class TestStdin(unittest.TestCase):
         code, _, err = self.run_with_stdin(json.dumps(WEAKENING), check_policy, "-")
         self.assertEqual(code, 2)
         self.assertIn("allow-any-external", err)
+
+    def test_check_policy_stdin_duplicate_keys_exit_2(self):
+        code, out, err = self.run_with_stdin(
+            '{"rule": [], "rule": []}', check_policy, "-", fmt="json"
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("duplicate JSON key: rule", err)
 
     def test_validate_plan_stdin_valid(self):
         tools = write_config(self, ["read_inbox", "send_email"])

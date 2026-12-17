@@ -3,6 +3,20 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [0.10.2] - 2026-12-16
+
+### Fixed
+- `check-policy` rejects duplicate JSON object keys in a policy
+  config (top level or nested, file or stdin with `--format json`)
+  with exit 2 naming the duplicated key, instead of silently
+  keeping the last value -- a repeated `rule` key previously
+  dropped a block rule and still validated. `--json` failure
+  output stays one structured object on stdout; valid JSON and
+  TOML policies (TOML already rejects duplicates natively) load
+  unchanged. Closes #16.
+- 4 more tests (112 total): duplicate keys at the top level, in a
+  nested rule object, in `--json` failure output, and via stdin.
+
 ## [0.10.1] - 2026-12-16
 
 ### Fixed

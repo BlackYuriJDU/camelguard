@@ -110,7 +110,12 @@ def check_policy(path: str, as_json: bool = False, fmt: str = None) -> int:
     try:
         if fmt == "json":
             try:
-                config = json.loads(text)
+                config = json.loads(
+                    text,
+                    object_pairs_hook=lambda pairs: (
+                        _object_without_duplicate_keys(pairs, PolicyConfigError)
+                    ),
+                )
             except json.JSONDecodeError as exc:
                 raise PolicyConfigError(f"invalid JSON: {exc}") from exc
             policy = load_policy_dict(config)
@@ -148,18 +153,19 @@ def check_policy(path: str, as_json: bool = False, fmt: str = None) -> int:
     return 0
 
 
-def _object_without_duplicate_keys(pairs):
+def _object_without_duplicate_keys(pairs, error=PlanError):
     """Build a JSON object, rejecting repeated keys.
 
     ``json.loads`` otherwise keeps only the last value, so a tools
     map naming the same tool twice (or a plan step repeating a
-    field) would silently drop the earlier entry -- the same
-    ambiguity duplicate tool names in a list are rejected for.
+    field, or a policy config repeating ``rule``) would silently
+    drop the earlier entry -- the same ambiguity duplicate tool
+    names in a list are rejected for.
     """
     obj = {}
     for key, value in pairs:
         if key in obj:
-            raise PlanError(f"duplicate JSON key: {key}")
+            raise error(f"duplicate JSON key: {key}")
         obj[key] = value
     return obj
 
