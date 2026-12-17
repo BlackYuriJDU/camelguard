@@ -530,6 +530,35 @@ class TestValidatePlan(unittest.TestCase):
                 )
                 self.assertEqual(code, 0, err)
 
+    def test_matches_regex_empty_arg_exit_2_text_json_and_controls(self):
+        branch = {"type": "branch", "predicate": "matches_regex",
+                  "name": "x", "arg": "",
+                  "then": [{"type": "bind", "name": "v", "literal": "b"}],
+                  "else": []}
+        plan = [{"type": "bind", "name": "x", "literal": "a"}, branch]
+
+        code, out, err = self.run_validate(plan, ["read_inbox"])
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("branch on 'x' (matches_regex)", err)
+        self.assertIn("non-empty", err)
+
+        code, out, err = self.run_validate(plan, ["read_inbox"], as_json=True)
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "")
+        payload = json.loads(out)
+        self.assertIs(payload["valid"], False)
+        self.assertIn("branch on 'x' (matches_regex)", payload["error"])
+
+        for arg in ("a", "a*"):
+            with self.subTest(arg=arg):
+                code, _, err = self.run_validate(
+                    [{"type": "bind", "name": "x", "literal": "a"},
+                     dict(branch, arg=arg)],
+                    ["read_inbox"],
+                )
+                self.assertEqual(code, 0, err)
+
     def test_whitespace_extract_schema_field_name_json_failure(self):
         code, out, err = self.run_validate(
             [{"type": "bind", "name": "q", "literal": "x"},

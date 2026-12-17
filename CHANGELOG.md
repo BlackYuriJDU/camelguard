@@ -3,6 +3,17 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- Plan validation rejects a `matches_regex` branch with an empty
+  `arg`, naming the branch and predicate before execution: an empty
+  regex matches every value, so the branch always fires and can
+  never discriminate. Non-empty patterns, including ones that can
+  match empty text such as `a*`, stay valid, and the existing
+  invalid-regex rejection is unchanged. Text and structured JSON
+  failures both exit 2. Closes #42.
+
 ## [0.10.16] - 2026-12-17
 
 ### Fixed

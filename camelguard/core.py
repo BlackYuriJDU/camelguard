@@ -266,6 +266,15 @@ def validate_plan(plan: list, tools: dict) -> None:
                         f"branch on {step.name!r} (is_empty) must not have "
                         f"an argument"
                     )
+                if step.predicate == "matches_regex" and step.arg == "":
+                    # An empty regex matches every value, so the branch
+                    # always fires: a planner bug, not a branch that
+                    # can ever discriminate. Non-empty patterns that can
+                    # match empty text (a*) stay valid.
+                    raise PlanError(
+                        f"branch on {step.name!r} (matches_regex) arg "
+                        f"must be a non-empty regex"
+                    )
                 if step.predicate == "matches_regex":
                     try:
                         re.compile(step.arg)

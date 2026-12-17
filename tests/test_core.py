@@ -120,6 +120,24 @@ class ValidatorTests(unittest.TestCase):
                                then_steps=arm),
                 ], {})
 
+    def test_matches_regex_rejects_empty_arg_and_preserves_controls(self):
+        arm = (BindLiteral("result", Literal("ok")),)
+        with self.assertRaisesRegex(
+            PlanError, r"branch on 'x' \(matches_regex\).*non-empty"
+        ):
+            validate_plan([
+                BindLiteral("x", Literal("text")),
+                BranchStep(predicate="matches_regex", name="x", arg="",
+                           then_steps=arm),
+            ], {})
+        for arg in ("text", "a*", "^$"):
+            with self.subTest(arg=arg):
+                validate_plan([
+                    BindLiteral("x", Literal("text")),
+                    BranchStep(predicate="matches_regex", name="x", arg=arg,
+                               then_steps=arm),
+                ], {})
+
     def test_interpolate_placeholder_must_be_declared_input(self):
         plan = [BindLiteral("x", Literal("a")),
                 InterpolateStep(name="y", template="{x} {secret}", inputs=("x",))]
