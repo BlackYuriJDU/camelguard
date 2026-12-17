@@ -408,6 +408,39 @@ class TestValidatePlan(unittest.TestCase):
         self.assertIn("duplicate binding name", payload["error"])
         self.assertIn("team", payload["error"])
 
+    def test_whitespace_ask_prompt_exit_2(self):
+        for bad_prompt in ("   ", "\t\n"):
+            plan = [
+                {"type": "bind", "name": "x", "literal": "a"},
+                {"type": "ask", "name": "ok", "prompt": bad_prompt, "inputs": ["x"]},
+            ]
+            with self.subTest(prompt=bad_prompt):
+                code, out, err = self.run_validate(plan, ["read_inbox"])
+                self.assertEqual(code, 2)
+                self.assertEqual(out, "")
+                self.assertIn("ask step 'ok' prompt", err)
+        # Controls: normal prompt and prompt with surrounding spaces around text.
+        for good_prompt in ("Confirm?", "  Confirm send to team?  "):
+            plan = [
+                {"type": "bind", "name": "x", "literal": "a"},
+                {"type": "ask", "name": "ok", "prompt": good_prompt, "inputs": ["x"]},
+            ]
+            with self.subTest(prompt=good_prompt):
+                code, _, err = self.run_validate(plan, ["read_inbox"])
+                self.assertEqual(code, 0, err)
+
+    def test_whitespace_ask_prompt_json_failure(self):
+        plan = [
+            {"type": "bind", "name": "x", "literal": "a"},
+            {"type": "ask", "name": "ok", "prompt": "   ", "inputs": ["x"]},
+        ]
+        code, out, err = self.run_validate(plan, ["read_inbox"], as_json=True)
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "")
+        payload = json.loads(out)
+        self.assertIs(payload["valid"], False)
+        self.assertIn("ask step 'ok' prompt", payload["error"])
+
     def test_whitespace_extract_schema_field_name_json_failure(self):
         code, out, err = self.run_validate(
             [{"type": "bind", "name": "q", "literal": "x"},

@@ -163,7 +163,10 @@ Internal spaces stay part of the name. Rebinding a name that is
 already bound in the visible scope (on bind, call, extract,
 interpolate, or ask steps) is rejected with exit 2 naming the
 duplicate; a branch whose two arms each bind the same new name
-still validates per the both-arms rule. `--json` prints `{"valid": true, "steps": N, "tools":
+still validates per the both-arms rule. An `ask` step whose prompt
+is whitespace-only is likewise rejected with exit 2 naming the step
+and prompt, so a human approver is never shown a blank prompt (normal
+prompts, including spaces around real text, stay valid). `--json` prints `{"valid": true, "steps": N, "tools":
 [...]}` on success and `{"valid": false, "error": "<message>"}` on
 stdout for an invalid plan or tool set (same for `check-policy`:
 invalid or weakening policy), so a CI step piping input in can
@@ -199,7 +202,7 @@ also provides a `camelguard` console script with the same commands.
 python -m unittest discover -s tests
 ```
 
-135 deterministic tests, no live LLM: validator rejections, tag
+138 deterministic tests, no live LLM: validator rejections, tag
 propagation, each policy rule with a paired safe control, extract
 schema failure, undeclared-tool defaults, planner JSON round-trip
 and rejection cases, TOML policy config (allow rules cannot weaken

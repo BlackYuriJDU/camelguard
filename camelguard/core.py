@@ -243,6 +243,11 @@ def validate_plan(plan: list, tools: dict) -> None:
                     )
                 bind(step.name)
             elif isinstance(step, AskStep):
+                if not isinstance(step.prompt, str) or not step.prompt.strip():
+                    raise PlanError(
+                        f"ask step {step.name!r} prompt must be a non-empty, "
+                        f"non-whitespace string, got {step.prompt!r}"
+                    )
                 for name in step.inputs:
                     need(name)
                 bind(step.name)

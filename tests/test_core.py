@@ -188,6 +188,26 @@ class ValidatorTests(unittest.TestCase):
                     Interpreter({"read_inbox": tool}).run(plan)
         self.assertEqual(calls, [])
 
+    def test_whitespace_ask_prompt_rejected(self):
+        tool, calls = counting_tool(output="text")
+        for bad_prompt in ("", " ", "   \t\n  "):
+            plan = [
+                BindLiteral("x", Literal("a")),
+                AskStep(name="ok", prompt=bad_prompt, inputs=("x",)),
+            ]
+            with self.subTest(prompt=bad_prompt):
+                with self.assertRaisesRegex(PlanError, "ask step 'ok' prompt"):
+                    Interpreter({"read_inbox": tool}).run(plan)
+        self.assertEqual(calls, [])
+        # Controls: normal prompt and prompt with surrounding spaces around real text.
+        for good_prompt in ("Approve sending?", "  Approve sending to team?  "):
+            with self.subTest(prompt=good_prompt):
+                validate_plan(
+                    [BindLiteral("x", Literal("a")),
+                     AskStep(name="ok", prompt=good_prompt, inputs=("x",))],
+                    {"read_inbox": tool},
+                )
+
 
 class TagPropagationTests(unittest.TestCase):
     def test_interpolate_joins_untrusted_and_max_confidentiality(self):
