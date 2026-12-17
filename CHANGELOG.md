@@ -3,6 +3,21 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- `check-policy` rejects a `tool_class` or `arg` entry with
+  surrounding whitespace, such as `" send "`, with exit 2 naming the
+  rule and field. Matching is exact set intersection, so a padded
+  entry can never match and the rule is silently dead. Entries are
+  rejected, never trimmed, so the author's intent is not guessed.
+  `--json` failure output stays one structured object on stdout;
+  unpadded entries load unchanged, in JSON and TOML alike.
+  Closes #22.
+- 2 more tests (120 total): padded entries for both fields in
+  bare-string and list forms (dict and TOML) with a valid control,
+  and the structured `--json` failure.
+
 ## [0.10.4] - 2026-12-16
 
 ### Fixed
