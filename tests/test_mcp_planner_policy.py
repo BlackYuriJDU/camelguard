@@ -195,6 +195,64 @@ class PolicyConfigTests(unittest.TestCase):
         self.assertEqual(rule.tool_classes, ("send",))
         self.assertEqual(rule.args, ("recipient",))
 
+    def test_whitespace_and_padded_rule_id_rejected(self):
+        for bad_id in (" ", "\t", " \n "):
+            bad = {"rule": [{"id": bad_id, "decision": "block",
+                             "when": {"tool_class": "send"}}]}
+            with self.subTest(bad_id=bad_id):
+                with self.assertRaisesRegex(
+                    PolicyConfigError,
+                    r"rule 0: id must be a non-empty, non-whitespace string",
+                ):
+                    load_policy_dict(bad)
+        for padded_id in (" x ", "x ", " x", "\tx"):
+            bad = {"rule": [{"id": padded_id, "decision": "block",
+                             "when": {"tool_class": "send"}}]}
+            with self.subTest(padded_id=padded_id):
+                with self.assertRaisesRegex(
+                    PolicyConfigError,
+                    r"rule 0: id .* must not have surrounding whitespace",
+                ):
+                    load_policy_dict(bad)
+        if sys.version_info >= (3, 11):
+            with self.assertRaisesRegex(
+                PolicyConfigError,
+                r"rule 0: id must be a non-empty, non-whitespace string",
+            ):
+                load_policy_toml(
+                    '[[rule]]\nid=" "\ndecision="block"\n[rule.when]\ntool_class="send"\n'
+                )
+            with self.assertRaisesRegex(
+                PolicyConfigError,
+                r"rule 0: id ' x ' must not have surrounding whitespace",
+            ):
+                load_policy_toml(
+                    '[[rule]]\nid=" x "\ndecision="block"\n[rule.when]\ntool_class="send"\n'
+                )
+        # Valid control: internal spaces, hyphens, and underscores load unchanged.
+        policy = load_policy_dict({"rule": [
+            {"id": "my rule", "decision": "block", "when": {"tool_class": "send"}},
+            {"id": "no-external-send", "decision": "block", "when": {"tool_class": "send"}},
+            {"id": "custom_rule_1", "decision": "block", "when": {"tool_class": "send"}},
+        ]})
+        self.assertEqual(
+            [r.id for r in policy.rules[-3:]],
+            ["my rule", "no-external-send", "custom_rule_1"],
+        )
+        # Duplicate-id and default-collision checks remain intact.
+        with self.assertRaisesRegex(PolicyConfigError, "duplicate rule id: my rule"):
+            load_policy_dict({"rule": [
+                {"id": "my rule", "decision": "block", "when": {"tool_class": "send"}},
+                {"id": "my rule", "decision": "ask", "when": {"tool_class": "send"}},
+            ]})
+        with self.assertRaisesRegex(
+            PolicyConfigError, "duplicate rule id: no-secret-exfiltration"
+        ):
+            load_policy_dict({"rule": [
+                {"id": "no-secret-exfiltration", "decision": "block",
+                 "when": {"tool_class": "send"}},
+            ]})
+
 
 class McpTests(unittest.TestCase):
     def client(self, log):
