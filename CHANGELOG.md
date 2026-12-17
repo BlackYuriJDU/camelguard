@@ -3,6 +3,21 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [0.10.11] - 2026-12-17
+
+### Fixed
+- Plan validation rejects empty, whitespace-only, or
+  whitespace-padded call argument names (e.g. `""` or
+  `" recipient "`) with exit 2 naming the argument. Argument names
+  are matched exactly by the tool handler, so a padded name was
+  passed through as-is and either ignored or failed at execution
+  time, after validation said the plan was fine. Normal argument
+  names, including internal spaces, are unchanged, and `--json`
+  failure output stays one structured object on stdout. Closes #31.
+- 2 more tests (132 total): empty/whitespace/padded argument names
+  with an internal-space control, and the structured `--json`
+  failure.
+
 ## [0.10.10] - 2026-12-17
 
 ### Fixed

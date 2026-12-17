@@ -180,6 +180,21 @@ def validate_plan(plan: list, tools: dict) -> None:
             elif isinstance(step, CallStep):
                 if step.tool not in tools:
                     raise PlanError(f"unknown tool: {step.tool}")
+                for arg_name in step.args:
+                    # Argument names are matched exactly by the tool
+                    # handler, so a padded name is passed through as-is
+                    # and either ignored or fails at execution time,
+                    # after validation said the plan was fine.
+                    if not isinstance(arg_name, str) or not arg_name.strip():
+                        raise PlanError(
+                            f"call argument name must be a non-empty, "
+                            f"non-whitespace string, got {arg_name!r}"
+                        )
+                    if arg_name != arg_name.strip():
+                        raise PlanError(
+                            f"call argument name {arg_name!r} must not "
+                            f"have surrounding whitespace"
+                        )
                 for ref in step.args.values():
                     if isinstance(ref, str):
                         need(ref)

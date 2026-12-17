@@ -156,8 +156,10 @@ only works if every reference repeats the padding, and one
 unpadded reference would otherwise fail as a confusing unbound
 name. An empty, whitespace-only, or whitespace-padded extract
 schema field name is rejected the same way, since field names
-become `<step>.<field>` bindings. Internal spaces stay part of
-the name. `--json` prints `{"valid": true, "steps": N, "tools":
+become `<step>.<field>` bindings, and so is an empty or padded
+call argument name, which the tool handler matches exactly and
+would otherwise only fail (or be ignored) at execution time.
+Internal spaces stay part of the name. `--json` prints `{"valid": true, "steps": N, "tools":
 [...]}` on success and `{"valid": false, "error": "<message>"}` on
 stdout for an invalid plan or tool set (same for `check-policy`:
 invalid or weakening policy), so a CI step piping input in can
@@ -193,7 +195,7 @@ also provides a `camelguard` console script with the same commands.
 python -m unittest discover -s tests
 ```
 
-128 deterministic tests, no live LLM: validator rejections, tag
+132 deterministic tests, no live LLM: validator rejections, tag
 propagation, each policy rule with a paired safe control, extract
 schema failure, undeclared-tool defaults, planner JSON round-trip
 and rejection cases, TOML policy config (allow rules cannot weaken

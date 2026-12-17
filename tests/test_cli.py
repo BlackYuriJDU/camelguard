@@ -331,6 +331,39 @@ class TestValidatePlan(unittest.TestCase):
         )
         self.assertEqual(code, 0)
 
+    def test_whitespace_call_argument_names_exit_2(self):
+        for arg_name in ("", " ", " recipient ", "recipient\t"):
+            plan = [{"type": "bind", "name": "q", "literal": "x"},
+                    {"type": "call", "name": "r", "tool": "send_email",
+                     "args": {arg_name: {"ref": "q"}}}]
+            code, out, err = self.run_validate(
+                plan, ["read_inbox", "send_email"]
+            )
+            self.assertEqual(code, 2, arg_name)
+            self.assertEqual(out, "")
+            self.assertIn("call argument name", err)
+        # Internal spaces are part of the name and stay valid.
+        code, _, _ = self.run_validate(
+            [{"type": "bind", "name": "q", "literal": "x"},
+             {"type": "call", "name": "r", "tool": "send_email",
+              "args": {"recipient name": {"ref": "q"}}}],
+            ["read_inbox", "send_email"],
+        )
+        self.assertEqual(code, 0)
+
+    def test_whitespace_call_argument_name_json_failure(self):
+        code, out, err = self.run_validate(
+            [{"type": "bind", "name": "q", "literal": "x"},
+             {"type": "call", "name": "r", "tool": "send_email",
+              "args": {" recipient ": {"ref": "q"}}}],
+            ["read_inbox", "send_email"], as_json=True,
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "")
+        payload = json.loads(out)
+        self.assertIs(payload["valid"], False)
+        self.assertIn("surrounding whitespace", payload["error"])
+
     def test_whitespace_extract_schema_field_name_json_failure(self):
         code, out, err = self.run_validate(
             [{"type": "bind", "name": "q", "literal": "x"},
