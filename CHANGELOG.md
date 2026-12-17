@@ -3,6 +3,20 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- `check-policy` rejects a rule whose `tool_class` or `arg` list
+  contains a duplicate entry, with exit 2 naming the rule and the
+  duplicated value. Matching is exact, so a repeat adds nothing; it
+  usually means a copy-paste edit where the second entry was meant
+  to be something else, and the rule silently covers less than the
+  author thinks. `--json` failure output stays one structured
+  object on stdout; distinct entries, single-string forms and the
+  same value in two different rules load unchanged. Closes #26.
+- 2 more tests (124 total): duplicates for both fields (dict and
+  TOML) with valid controls, and the structured `--json` failure.
+
 ## [0.10.6] - 2026-12-16
 
 ### Fixed

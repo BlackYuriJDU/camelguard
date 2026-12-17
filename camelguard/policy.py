@@ -120,6 +120,22 @@ def _reject_padded_entries(field_name: str, values: tuple, rule_id: str) -> None
             )
 
 
+def _reject_duplicate_entries(field_name: str, values: tuple, rule_id: str) -> None:
+    """Reject repeated entries in a when list.
+
+    Matching is exact, so a repeated entry adds nothing; it usually means
+    a copy-paste edit where the second entry was meant to be something
+    else, and the rule silently covers less than the author thinks.
+    """
+    seen = set()
+    for value in values:
+        if value in seen:
+            raise PolicyConfigError(
+                f"rule {rule_id}: {field_name} contains duplicate entry {value!r}"
+            )
+        seen.add(value)
+
+
 def _parse_rule(raw, index: int) -> Rule:
     if not isinstance(raw, dict):
         raise PolicyConfigError(f"rule {index}: must be a table")
@@ -166,6 +182,7 @@ def _parse_rule(raw, index: int) -> Rule:
                 "or contain an empty or whitespace-only string"
             )
         _reject_padded_entries("tool_class", tool_classes, rule_id)
+        _reject_duplicate_entries("tool_class", tool_classes, rule_id)
     args = ()
     if "arg" in when:
         args = _as_tuple(when["arg"], "arg")
@@ -175,6 +192,7 @@ def _parse_rule(raw, index: int) -> Rule:
                 "or contain an empty or whitespace-only string"
             )
         _reject_padded_entries("arg", args, rule_id)
+        _reject_duplicate_entries("arg", args, rule_id)
     return Rule(
         id=rule_id,
         decision=decision,

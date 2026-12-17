@@ -254,6 +254,33 @@ class PolicyConfigTests(unittest.TestCase):
             ]})
 
 
+    def test_duplicate_tool_class_and_arg_rejected(self):
+        for field in ("tool_class", "arg"):
+            for value in (["send", "send"], ["to", "to", "cc"]):
+                bad = {"rule": [{"id": "a", "decision": "block",
+                                 "when": {field: value}}]}
+                with self.subTest(field=field, value=value):
+                    with self.assertRaisesRegex(
+                        PolicyConfigError,
+                        f"rule a: {field} contains duplicate entry",
+                    ):
+                        load_policy_dict(bad)
+        if sys.version_info >= (3, 11):
+            with self.assertRaisesRegex(
+                PolicyConfigError, "rule a: arg contains duplicate entry"
+            ):
+                load_policy_toml(
+                    '[[rule]]\nid="a"\ndecision="block"\n[rule.when]\narg=["to", "to"]\n'
+                )
+        # Controls: distinct entries, the single-string form, and the same
+        # value in two different rules all load unchanged.
+        policy = load_policy_dict({"rule": [
+            {"id": "a", "decision": "block", "when": {"tool_class": ["send", "exec"], "arg": "to"}},
+            {"id": "b", "decision": "ask", "when": {"tool_class": "send"}}]})
+        self.assertEqual(policy.rules[-2].tool_classes, ("send", "exec"))
+        self.assertEqual(policy.rules[-1].tool_classes, ("send",))
+
+
 class McpTests(unittest.TestCase):
     def client(self, log):
         return McpStdioClient([sys.executable, FAKE, log], timeout=10).start()
