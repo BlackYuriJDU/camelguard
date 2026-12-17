@@ -245,6 +245,35 @@ class TestValidatePlan(unittest.TestCase):
         self.assertIs(payload["valid"], False)
         self.assertIn("duplicate tool name: read_inbox", payload["error"])
 
+    def test_duplicate_keys_in_tools_map_exit_2(self):
+        tools = (
+            '{"read_inbox": {"a": 1}, "read_inbox": {"b": 2}, '
+            '"send_email": {}}'
+        )
+        code, out, err = self.run_validate(VALID_PLAN, tools)
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("duplicate JSON key: read_inbox", err)
+
+    def test_duplicate_keys_in_tools_map_json_failure(self):
+        tools = '{"read_inbox": {"a": 1}, "read_inbox": {"b": 2}}'
+        code, out, err = self.run_validate(VALID_PLAN, tools, as_json=True)
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "")
+        payload = json.loads(out)
+        self.assertIs(payload["valid"], False)
+        self.assertIn("duplicate JSON key: read_inbox", payload["error"])
+
+    def test_duplicate_keys_in_plan_step_exit_2(self):
+        plan = (
+            '[{"type": "bind", "type": "bind", "name": "q", '
+            '"literal": "inbox"}]'
+        )
+        code, out, err = self.run_validate(plan, ["read_inbox"])
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("duplicate JSON key: type", err)
+
     def test_missing_plan_file_exits_1(self):
         out, err = io.StringIO(), io.StringIO()
         with redirect_stdout(out), redirect_stderr(err):
@@ -318,6 +347,15 @@ class TestStdin(unittest.TestCase):
         )
         self.assertEqual(code, 0)
         self.assertIn("valid plan", out)
+
+    def test_validate_plan_stdin_duplicate_keys_exit_2(self):
+        tools = write_config(self, ["read_inbox", "send_email"])
+        code, out, err = self.run_with_stdin(
+            '{"steps": [], "steps": []}', validate_plan_file, "-", tools
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("duplicate JSON key: steps", err)
 
     def test_plan_and_tools_both_stdin_exits_2(self):
         code, _, err = self.run_with_stdin("[]", validate_plan_file, "-", "-")
