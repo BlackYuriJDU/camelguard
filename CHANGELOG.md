@@ -3,6 +3,19 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- Plan validation rejects an `ask` step whose `prompt` is empty
+  after stripping whitespace (e.g. `"   "` or `"\t\n"`) with exit 2
+  naming the ask step and prompt, so a human approver is never shown
+  a blank approval prompt. Normal prompts, including spaces around
+  real text, stay valid, and `--json` failure output stays one
+  structured object on stdout. Closes #36.
+- 3 more tests (138 total): whitespace-only ask prompts in
+  `validate_plan`, CLI exit 2 + controls, and the structured
+  `--json` failure.
+
 ## [0.10.12] - 2026-12-17
 
 ### Fixed
