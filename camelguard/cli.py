@@ -148,13 +148,31 @@ def check_policy(path: str, as_json: bool = False, fmt: str = None) -> int:
     return 0
 
 
+def _object_without_duplicate_keys(pairs):
+    """Build a JSON object, rejecting repeated keys.
+
+    ``json.loads`` otherwise keeps only the last value, so a tools
+    map naming the same tool twice (or a plan step repeating a
+    field) would silently drop the earlier entry -- the same
+    ambiguity duplicate tool names in a list are rejected for.
+    """
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise PlanError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def _read_json(path: str, label: str, as_json: bool = False):
     """Return (data, exit_code); exit_code is None on success."""
     text, code = _read_text(path)
     if code is not None:
         return None, code
     try:
-        return json.loads(text), None
+        return json.loads(text, object_pairs_hook=_object_without_duplicate_keys), None
+    except PlanError as exc:
+        return None, _fail(as_json, f"invalid {label}: {exc}")
     except json.JSONDecodeError as exc:
         return None, _fail(as_json, f"invalid {label}: invalid JSON: {exc}")
 

@@ -3,6 +3,19 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## Unreleased
+
+### Fixed
+- `validate-plan` rejects duplicate JSON object keys in the plan
+  and tools inputs (for example the same tool twice in the
+  name -> schema map, or a repeated field in a plan step) with
+  exit 2 naming the duplicated key, instead of silently keeping
+  the last value; `--json` failure output stays one structured
+  object on stdout. Valid files in every accepted shape, stdin
+  forms, and unreadable-input exit 1 are unchanged.
+- 4 more tests (108 total): duplicate keys in the tools map
+  (text and `--json` failure), in a plan step, and via stdin.
+
 ## [0.10.0] - 2026-12-16
 
 ### Fixed
