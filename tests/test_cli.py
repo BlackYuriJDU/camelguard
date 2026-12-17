@@ -265,6 +265,33 @@ class TestValidatePlan(unittest.TestCase):
             self.assertEqual(out, "")
             self.assertIn("duplicate tool name: read_inbox", err)
 
+    def test_whitespace_tool_names_exit_2(self):
+        for tools in (
+            [" "],
+            [" read_inbox "],
+            {"tools": [{"name": "read_inbox "}]},
+            {" read_inbox": {}, "send_email": {}},
+        ):
+            code, out, err = self.run_validate(VALID_PLAN, tools)
+            self.assertEqual(code, 2)
+            self.assertEqual(out, "")
+            self.assertIn("tool name", err)
+        # Internal spaces are part of the name and stay valid.
+        code, _, _ = self.run_validate(
+            VALID_PLAN, ["read_inbox", "send_email", "read inbox"]
+        )
+        self.assertEqual(code, 0)
+
+    def test_whitespace_tool_names_json_failure(self):
+        code, out, err = self.run_validate(
+            VALID_PLAN, [" read_inbox"], as_json=True
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "")
+        payload = json.loads(out)
+        self.assertIs(payload["valid"], False)
+        self.assertIn("surrounding whitespace", payload["error"])
+
     def test_duplicate_tool_names_json_failure(self):
         code, out, err = self.run_validate(
             VALID_PLAN, ["read_inbox", "read_inbox"], as_json=True

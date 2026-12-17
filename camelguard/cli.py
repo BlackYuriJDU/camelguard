@@ -217,8 +217,15 @@ def _tool_names(data) -> set:
             "tools must be a list of names, {\"tools\": [...]}, "
             "or an object mapping tool name -> schema"
         )
-    if not all(isinstance(n, str) and n for n in names):
-        raise PlanError("tool names must be non-empty strings")
+    for name in sorted(names):
+        if not isinstance(name, str) or not name.strip():
+            raise PlanError("tool names must be non-empty strings")
+        # Matching is exact, so a padded name can never match a plan
+        # step; reject it here instead of failing later as unknown.
+        if name != name.strip():
+            raise PlanError(
+                f"tool name {name!r} must not have surrounding whitespace"
+            )
     return names
 
 

@@ -3,6 +3,19 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [0.10.8] - 2026-12-17
+
+### Fixed
+- `validate-plan` rejects whitespace-only or whitespace-padded tool
+  names (e.g. `" "` or `" read_inbox "`) in every accepted tools
+  shape, with exit 2 naming the offending name. Matching is exact,
+  so a padded name could never match a plan step and only failed
+  later as a confusing unknown-tool error. Normal names, including
+  internal spaces, are unchanged, and `--json` failure output stays
+  one structured object on stdout. Closes #28.
+- 2 more tests (126 total): whitespace names across all tools
+  shapes with a valid control, and the structured `--json` failure.
+
 ## [0.10.7] - 2026-12-17
 
 ### Fixed
