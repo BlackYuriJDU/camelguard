@@ -364,6 +364,50 @@ class TestValidatePlan(unittest.TestCase):
         self.assertIs(payload["valid"], False)
         self.assertIn("surrounding whitespace", payload["error"])
 
+    def test_duplicate_binding_exit_2(self):
+        duplicate_plans = [
+            ("bind", [
+                {"type": "bind", "name": "team", "literal": "team@example.com"},
+                {"type": "bind", "name": "team", "literal": "attacker@evil.example"},
+            ], "team"),
+            ("call", [
+                {"type": "bind", "name": "msg", "literal": "x"},
+                {"type": "call", "name": "msg", "tool": "read_inbox", "args": {}},
+            ], "msg"),
+        ]
+        for label, plan, dup_name in duplicate_plans:
+            with self.subTest(label=label):
+                code, out, err = self.run_validate(plan, ["read_inbox"])
+                self.assertEqual(code, 2)
+                self.assertEqual(out, "")
+                self.assertIn("duplicate binding name", err)
+                self.assertIn(dup_name, err)
+        # Control: both arms of a branch may bind the same *new* name.
+        both_arms = [
+            {"type": "bind", "name": "flag", "literal": True},
+            {"type": "branch", "predicate": "equals_literal", "name": "flag",
+             "arg": True,
+             "then": [{"type": "bind", "name": "dest", "literal": "a@example.com"}],
+             "else": [{"type": "bind", "name": "dest", "literal": "b@example.com"}]},
+            {"type": "interpolate", "name": "msg", "template": "{dest}",
+             "inputs": ["dest"]},
+        ]
+        code, _, err = self.run_validate(both_arms, ["read_inbox"])
+        self.assertEqual(code, 0, err)
+
+    def test_duplicate_binding_json_failure(self):
+        plan = [
+            {"type": "bind", "name": "team", "literal": "team@example.com"},
+            {"type": "bind", "name": "team", "literal": "attacker@evil.example"},
+        ]
+        code, out, err = self.run_validate(plan, ["read_inbox"], as_json=True)
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "")
+        payload = json.loads(out)
+        self.assertIs(payload["valid"], False)
+        self.assertIn("duplicate binding name", payload["error"])
+        self.assertIn("team", payload["error"])
+
     def test_whitespace_extract_schema_field_name_json_failure(self):
         code, out, err = self.run_validate(
             [{"type": "bind", "name": "q", "literal": "x"},
