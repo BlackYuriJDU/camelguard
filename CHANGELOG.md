@@ -3,6 +3,14 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- Plan validation rejects an `is_empty` branch with a non-null `arg`,
+  naming the branch and predicate before execution. Missing and null
+  arguments remain valid, and the other predicates keep their existing
+  argument rules. Text and structured JSON failures both exit 2. Closes #39.
+
 ## [0.10.14] - 2026-12-17
 
 ### Fixed

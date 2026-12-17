@@ -166,7 +166,9 @@ duplicate; a branch whose two arms each bind the same new name
 still validates per the both-arms rule. An `ask` step whose prompt
 is whitespace-only is likewise rejected with exit 2 naming the step
 and prompt, so a human approver is never shown a blank prompt (normal
-prompts, including spaces around real text, stay valid). `--json` prints `{"valid": true, "steps": N, "tools":
+prompts, including spaces around real text, stay valid). An `is_empty`
+branch rejects a non-null `arg`, since that predicate never reads an
+argument. `--json` prints `{"valid": true, "steps": N, "tools":
 [...]}` on success and `{"valid": false, "error": "<message>"}` on
 stdout for an invalid plan or tool set (same for `check-policy`:
 invalid or weakening policy), so a CI step piping input in can
