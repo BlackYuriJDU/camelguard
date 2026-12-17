@@ -156,6 +156,22 @@ def validate_plan(plan: list, tools: dict) -> None:
             if name not in bound:
                 raise PlanError(f"unbound name: {name}")
 
+        def need_ref(name, what: str) -> None:
+            # Binding names can never be empty or padded (see
+            # check_binding_name), so such a reference can only be a
+            # typo. Say so instead of reporting a confusing
+            # "unbound name:  q ". Internal spaces stay part of the name.
+            if not isinstance(name, str) or not name.strip():
+                raise PlanError(
+                    f"{what} must be a non-empty, non-whitespace string, "
+                    f"got {name!r}"
+                )
+            if name != name.strip():
+                raise PlanError(
+                    f"{what} {name!r} must not have surrounding whitespace"
+                )
+            need(name)
+
         def check_binding_name(name) -> None:
             # Matching is exact, so a padded name only works if every
             # reference repeats the padding; one unpadded reference then
@@ -195,15 +211,15 @@ def validate_plan(plan: list, tools: dict) -> None:
                             f"call argument name {arg_name!r} must not "
                             f"have surrounding whitespace"
                         )
-                for ref in step.args.values():
+                for arg_name, ref in step.args.items():
                     if isinstance(ref, str):
-                        need(ref)
+                        need_ref(ref, f"call {step.name}.{arg_name} reference")
                     elif not isinstance(ref, Literal):
                         raise PlanError(f"bad arg reference: {ref!r}")
                 check_binding_name(step.name)
                 bound.add(step.name)
             elif isinstance(step, ExtractStep):
-                need(step.source_name)
+                need_ref(step.source_name, f"extract {step.name} source")
                 if not step.schema:
                     raise PlanError("extract requires a schema")
                 unknown = set(step.schema.values()) - SCHEMA_TYPES
@@ -231,7 +247,7 @@ def validate_plan(plan: list, tools: dict) -> None:
                     bound.add(f"{step.name}.{fname}")
             elif isinstance(step, InterpolateStep):
                 for name in step.inputs:
-                    need(name)
+                    need_ref(name, f"interpolate {step.name} input")
                 placeholders = set(re.findall(r"\{([^{}]+)\}", step.template))
                 undeclared = placeholders - set(step.inputs)
                 if undeclared:
@@ -242,7 +258,7 @@ def validate_plan(plan: list, tools: dict) -> None:
                 bound.add(step.name)
             elif isinstance(step, AskStep):
                 for name in step.inputs:
-                    need(name)
+                    need_ref(name, f"ask {step.name} input")
                 check_binding_name(step.name)
                 bound.add(step.name)
             elif isinstance(step, BranchStep):

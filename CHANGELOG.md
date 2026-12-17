@@ -3,6 +3,24 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- Plan validation rejects empty, whitespace-only, or
+  whitespace-padded reference names (call argument `ref`s, extract
+  `source`, interpolate and ask `inputs`) with exit 2 naming the
+  reference and the whitespace problem, e.g. `call r.recipient
+  reference ' q ' must not have surrounding whitespace`. These were
+  reported as `unbound name:  q ` (or `unbound name: ` for an empty
+  ask input), which reads like a missing binding rather than a
+  typo. Unpadded references that are not bound still report
+  `unbound name`, references with internal spaces are unchanged, and
+  `--json` failure output stays one structured object on stdout.
+  Closes #32.
+- 3 more tests (135 total): padded/empty references for each step
+  kind with an unbound control, an internal-space control, and the
+  structured `--json` failure.
+
 ## [0.10.11] - 2026-12-17
 
 ### Fixed
