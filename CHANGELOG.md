@@ -3,7 +3,7 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
-## [Unreleased]
+## [0.10.3] - 2026-12-16
 
 ### Fixed
 - `check-policy` rejects a `tool_class` or `arg` that is an empty
