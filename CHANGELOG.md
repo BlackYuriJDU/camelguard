@@ -3,6 +3,19 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- `check-policy` (and `load_policy_dict` / `load_policy_toml`) now
+  rejects whitespace-only `tool_class` and `arg` entries (bare string
+  or list forms, e.g. `" "` or `["send", " "]`) with exit 2 naming
+  the rule and field, without rewriting valid entries. `--json`
+  failure output stays one structured object on stdout; valid string
+  and non-empty list forms load unchanged. Closes #20.
+- 2 more tests (118 total): whitespace-only entries for both fields
+  (dict, TOML, list, and bare-string forms) with a valid control, and
+  structured `--json` / text CLI failures.
+
 ## [0.10.3] - 2026-12-16
 
 ### Fixed

@@ -141,6 +141,31 @@ class PolicyConfigTests(unittest.TestCase):
             "id": "a", "decision": "block", "when": {"trust": "untrusted"}}]})
         self.assertEqual(policy.rules[-1].tool_classes, ())
 
+    def test_whitespace_only_tool_class_and_arg_rejected(self):
+        for field in ("tool_class", "arg"):
+            for value in ([" "], ["\t\n"], ["send", " "], " ", "\t"):
+                bad = {"rule": [{"id": "a", "decision": "block",
+                                 "when": {field: value}}]}
+                with self.subTest(field=field, value=value):
+                    with self.assertRaisesRegex(
+                        PolicyConfigError, f"rule a: {field} must not be empty"
+                    ):
+                        load_policy_dict(bad)
+        if sys.version_info >= (3, 11):
+            with self.assertRaisesRegex(
+                PolicyConfigError, "rule a: arg must not be empty"
+            ):
+                load_policy_toml(
+                    '[[rule]]\nid="a"\ndecision="block"\n[rule.when]\narg=[" "]\n'
+                )
+        # Valid control: non-empty strings load unchanged and are not rewritten.
+        policy = load_policy_dict({"rule": [{
+            "id": "a", "decision": "block",
+            "when": {"tool_class": ["send", "export"], "arg": "recipient"}}]})
+        rule = policy.rules[-1]
+        self.assertEqual(rule.tool_classes, ("send", "export"))
+        self.assertEqual(rule.args, ("recipient",))
+
 
 class McpTests(unittest.TestCase):
     def client(self, log):
