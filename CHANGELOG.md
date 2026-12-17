@@ -3,7 +3,7 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
-## [Unreleased]
+## [0.10.12] - 2026-12-17
 
 ### Fixed
 - Plan validation rejects rebinding a name that is already bound in
