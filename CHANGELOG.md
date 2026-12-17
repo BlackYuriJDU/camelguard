@@ -3,7 +3,7 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
-## Unreleased
+## [0.10.1] - 2026-12-16
 
 ### Fixed
 - `validate-plan` rejects duplicate JSON object keys in the plan
