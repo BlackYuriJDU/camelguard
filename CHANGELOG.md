@@ -3,6 +3,20 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- Plan validation rejects rebinding a name that is already bound in
+  the visible scope (across `bind`, `call`, `extract` and its
+  `<step>.<field>` bindings, `interpolate`, and `ask` steps,
+  including inside branch arms) with exit 2 naming the duplicate,
+  before any tool call. Both arms of a branch may still bind the
+  same *new* name (not bound outside the branch), and `--json`
+  failure output stays one structured object on stdout. Closes #34.
+- 3 more tests (135 total): duplicate bindings across step types
+  and branch scopes, CLI exit 2 + both-arms control, and the
+  structured `--json` failure.
+
 ## [0.10.11] - 2026-12-17
 
 ### Fixed

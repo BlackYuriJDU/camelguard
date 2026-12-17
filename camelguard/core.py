@@ -173,10 +173,15 @@ def validate_plan(plan: list, tools: dict) -> None:
                     f"whitespace"
                 )
 
+        def bind(name) -> None:
+            check_binding_name(name)
+            if name in bound:
+                raise PlanError(f"duplicate binding name: {name!r}")
+            bound.add(name)
+
         for step in steps:
             if isinstance(step, BindLiteral):
-                check_binding_name(step.name)
-                bound.add(step.name)
+                bind(step.name)
             elif isinstance(step, CallStep):
                 if step.tool not in tools:
                     raise PlanError(f"unknown tool: {step.tool}")
@@ -200,8 +205,7 @@ def validate_plan(plan: list, tools: dict) -> None:
                         need(ref)
                     elif not isinstance(ref, Literal):
                         raise PlanError(f"bad arg reference: {ref!r}")
-                check_binding_name(step.name)
-                bound.add(step.name)
+                bind(step.name)
             elif isinstance(step, ExtractStep):
                 need(step.source_name)
                 if not step.schema:
@@ -225,10 +229,9 @@ def validate_plan(plan: list, tools: dict) -> None:
                             f"extract schema field name {fname!r} must "
                             f"not have surrounding whitespace"
                         )
-                check_binding_name(step.name)
-                bound.add(step.name)
+                bind(step.name)
                 for fname in step.schema:
-                    bound.add(f"{step.name}.{fname}")
+                    bind(f"{step.name}.{fname}")
             elif isinstance(step, InterpolateStep):
                 for name in step.inputs:
                     need(name)
@@ -238,13 +241,11 @@ def validate_plan(plan: list, tools: dict) -> None:
                     raise PlanError(
                         f"template placeholders not in inputs: {sorted(undeclared)}"
                     )
-                check_binding_name(step.name)
-                bound.add(step.name)
+                bind(step.name)
             elif isinstance(step, AskStep):
                 for name in step.inputs:
                     need(name)
-                check_binding_name(step.name)
-                bound.add(step.name)
+                bind(step.name)
             elif isinstance(step, BranchStep):
                 if step.predicate not in PREDICATES:
                     raise PlanError(f"unknown predicate: {step.predicate}")

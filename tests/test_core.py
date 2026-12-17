@@ -136,6 +136,58 @@ class ValidatorTests(unittest.TestCase):
         with self.assertRaises(PlanError):
             validate_plan(plan, {"read_inbox": tool})
 
+    def test_duplicate_binding_rejected_before_any_call(self):
+        tool, calls = counting_tool(output="text")
+        cases = [
+            ("bind", [
+                BindLiteral("team", Literal("team@example.com")),
+                BindLiteral("team", Literal("attacker@evil.example")),
+            ], "team"),
+            ("call", [
+                BindLiteral("msg", Literal("x")),
+                CallStep(name="msg", tool="read_inbox"),
+            ], "msg"),
+            ("extract", [
+                CallStep(name="msg", tool="read_inbox"),
+                ExtractStep(name="msg", source_name="msg", schema={"s": "str"}),
+            ], "msg"),
+            ("extract_field", [
+                CallStep(name="msg", tool="read_inbox"),
+                BindLiteral("e.s", Literal("trusted")),
+                ExtractStep(name="e", source_name="msg", schema={"s": "str"}),
+            ], "e.s"),
+            ("interpolate", [
+                BindLiteral("body", Literal("ok")),
+                InterpolateStep(name="body", template="{body}", inputs=("body",)),
+            ], "body"),
+            ("ask", [
+                BindLiteral("ok", Literal(True)),
+                AskStep(name="ok", prompt="proceed?", inputs=("ok",)),
+            ], "ok"),
+            ("branch_arm_rebind", [
+                BindLiteral("team", Literal("team@example.com")),
+                BranchStep(
+                    predicate="equals_literal", name="team", arg="team@example.com",
+                    then_steps=(BindLiteral("team", Literal("evil@example.com")),),
+                    else_steps=(),
+                ),
+            ], "team"),
+            ("after_both_arms_rebind", [
+                BindLiteral("flag", Literal(True)),
+                BranchStep(
+                    predicate="equals_literal", name="flag", arg=True,
+                    then_steps=(BindLiteral("v", Literal("a")),),
+                    else_steps=(BindLiteral("v", Literal("b")),),
+                ),
+                BindLiteral("v", Literal("c")),
+            ], "v"),
+        ]
+        for label, plan, dup_name in cases:
+            with self.subTest(label=label):
+                with self.assertRaisesRegex(PlanError, f"duplicate binding name: {dup_name!r}"):
+                    Interpreter({"read_inbox": tool}).run(plan)
+        self.assertEqual(calls, [])
+
 
 class TagPropagationTests(unittest.TestCase):
     def test_interpolate_joins_untrusted_and_max_confidentiality(self):
