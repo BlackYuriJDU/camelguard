@@ -3,6 +3,23 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- `check-policy` rejects a `tool_class` or `arg` that is an empty
+  list or contains an empty string, with exit 2 naming the rule
+  and field. An empty list loads as "any tool"/"any arg" and an
+  empty-string entry can never match, so both are config mistakes
+  rather than rules: a `block` rule with `"tool_class": [""]`
+  previously validated as a dead rule, and `"tool_class": []`
+  silently matched every dispatch. `--json` failure output stays
+  one structured object on stdout; valid string and non-empty
+  list forms (and omitting the field) load unchanged, in JSON and
+  TOML alike. Closes #17.
+- 2 more tests (114 total): empty list and empty-string entries
+  for both fields (dict, TOML, and string forms) with valid
+  controls, and the structured `--json` failure.
+
 ## [0.10.2] - 2026-12-16
 
 ### Fixed
