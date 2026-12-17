@@ -463,6 +463,12 @@ class TestJsonFailures(unittest.TestCase):
         self.assert_json_failure(code, out, err, "allow-any-external")
         self.assertIn("no-secret-exfiltration", json.loads(out)["error"])
 
+    def test_empty_tool_class_json_failure(self):
+        config = {"rule": [{"id": "a", "decision": "block",
+                            "when": {"tool_class": [""]}}]}
+        code, out, err = self.run_check(write_config(self, json.dumps(config)))
+        self.assert_json_failure(code, out, err, "rule a: tool_class")
+
     def test_unknown_tool_json_failure(self):
         code, out, err = self.run_validate(VALID_PLAN, ["read_inbox"])
         self.assert_json_failure(

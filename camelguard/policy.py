@@ -134,12 +134,29 @@ def _parse_rule(raw, index: int) -> Rule:
     conf = when.get("confidentiality", "")
     if conf and conf not in CONF_ORDER:
         raise PolicyConfigError(f"rule {rule_id}: bad confidentiality {conf!r}")
+    # A present-but-empty value is a constraint matching nothing ("")
+    # or everything ([]); omit the field to mean "any".
+    tool_classes = ()
+    if "tool_class" in when:
+        tool_classes = _as_tuple(when["tool_class"], "tool_class")
+        if not tool_classes or "" in tool_classes:
+            raise PolicyConfigError(
+                f"rule {rule_id}: tool_class must not be empty "
+                "or contain an empty string"
+            )
+    args = ()
+    if "arg" in when:
+        args = _as_tuple(when["arg"], "arg")
+        if not args or "" in args:
+            raise PolicyConfigError(
+                f"rule {rule_id}: arg must not be empty "
+                "or contain an empty string"
+            )
     return Rule(
         id=rule_id,
         decision=decision,
-        tool_classes=_as_tuple(when["tool_class"], "tool_class")
-        if "tool_class" in when else (),
-        args=_as_tuple(when["arg"], "arg") if "arg" in when else (),
+        tool_classes=tool_classes,
+        args=args,
         trust=trust,
         confidentiality=conf,
     )

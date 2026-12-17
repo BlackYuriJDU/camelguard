@@ -113,6 +113,34 @@ class PolicyConfigTests(unittest.TestCase):
             with self.assertRaises(PolicyConfigError):
                 load_policy_dict(bad)
 
+    def test_empty_tool_class_and_arg_rejected(self):
+        for field in ("tool_class", "arg"):
+            for value in ([], [""], ["send", ""], ""):
+                bad = {"rule": [{"id": "a", "decision": "block",
+                                 "when": {field: value}}]}
+                with self.subTest(field=field, value=value):
+                    with self.assertRaisesRegex(
+                        PolicyConfigError, f"rule a: {field} must not be empty"
+                    ):
+                        load_policy_dict(bad)
+        if sys.version_info >= (3, 11):
+            with self.assertRaisesRegex(
+                PolicyConfigError, "rule a: tool_class must not be empty"
+            ):
+                load_policy_toml(
+                    '[[rule]]\nid="a"\ndecision="block"\n[rule.when]\ntool_class=[]\n'
+                )
+        # Valid forms load unchanged: string, non-empty list, omitted.
+        policy = load_policy_dict({"rule": [{
+            "id": "a", "decision": "block",
+            "when": {"tool_class": "send", "arg": ["recipient"]}}]})
+        rule = policy.rules[-1]
+        self.assertEqual(rule.tool_classes, ("send",))
+        self.assertEqual(rule.args, ("recipient",))
+        policy = load_policy_dict({"rule": [{
+            "id": "a", "decision": "block", "when": {"trust": "untrusted"}}]})
+        self.assertEqual(policy.rules[-1].tool_classes, ())
+
 
 class McpTests(unittest.TestCase):
     def client(self, log):
