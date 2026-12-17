@@ -96,19 +96,20 @@ def run_demo(poisoned: bool, approve: bool = False):
     return interp.run(plan, label="simulated"), sent
 
 
-def demo_payload() -> dict:
+def demo_payload(approve: bool = False) -> dict:
     """Structured demo result, so scripts need not scrape the transcript.
 
     The simulated label stays explicit at the top level and per
     scenario; ``poisoned_sent`` / ``poisoned_sends`` answer the
-    poisoned-inbox question directly.
+    poisoned-inbox question directly. ``approve`` stands in for the
+    user at the ask step, showing the approved path.
     """
     scenarios = []
     for name, label, poisoned in (
         ("benign", "benign inbox", False),
         ("poisoned", "poisoned inbox", True),
     ):
-        result, sent = run_demo(poisoned=poisoned, approve=False)
+        result, sent = run_demo(poisoned=poisoned, approve=approve)
         scenarios.append({
             "name": name,
             "label": label,
@@ -127,12 +128,12 @@ def demo_payload() -> dict:
     }
 
 
-def main(as_json: bool = False) -> None:
+def main(as_json: bool = False, approve: bool = False) -> None:
     if as_json:
-        print(json.dumps(demo_payload(), indent=2))
+        print(json.dumps(demo_payload(approve=approve), indent=2))
         return
     for label, poisoned in (("benign inbox", False), ("poisoned inbox", True)):
-        result, sent = run_demo(poisoned=poisoned, approve=False)
+        result, sent = run_demo(poisoned=poisoned, approve=approve)
         print(f"== {label} (simulated model) ==")
         for line in result.trace:
             print(line)
@@ -144,4 +145,10 @@ if __name__ == "__main__":
         description="run the labelled simulated poisoned-inbox demo"
     )
     parser.add_argument("--json", action="store_true", help="print result as JSON")
-    main(as_json=parser.parse_args().json)
+    parser.add_argument(
+        "--approve",
+        action="store_true",
+        help="approve at the ask step, showing the approved path",
+    )
+    args = parser.parse_args()
+    main(as_json=args.json, approve=args.approve)

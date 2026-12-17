@@ -16,9 +16,17 @@ versions follow semver over the public API in `camelguard/__init__.py`.
   one structured object on stdout; valid string and non-empty
   list forms (and omitting the field) load unchanged, in JSON and
   TOML alike. Closes #17.
-- 2 more tests (114 total): empty list and empty-string entries
+- 2 more tests: empty list and empty-string entries
   for both fields (dict, TOML, and string forms) with valid
   controls, and the structured `--json` failure.
+### Added
+- `demo --approve` (CLI and `python -m camelguard.demo`) exposes the
+  approval path the demo already supported internally: the ask step
+  is approved, so the poisoned run's send goes through and the trace
+  shows `USER   approved`. Default output is unchanged (`--json`
+  reports `poisoned_sent: true` for the approved run). Closes #13.
+- 2 more tests (116 total): approved text output and the structured
+  `--json` payload.
 
 ## [0.10.2] - 2026-12-16
 

@@ -106,6 +106,7 @@ Any OpenAI-compatible endpoint works, including a local server via
 ```bash
 python -m camelguard demo
 python -m camelguard demo --json
+python -m camelguard demo --approve            # approve at the ask step
 python -m camelguard check-policy policy.toml   # .json also accepted
 python -m camelguard check-policy policy.toml --json
 python -m camelguard validate-plan plan.json --tools tools.json
@@ -120,6 +121,11 @@ its own `simulated` label, `status`, `sends`, `sent`, and `trace`, so
 a script can check the poisoned run sent nothing without scraping
 `sends: []` out of the transcript. Without `--json`, the demo output
 is unchanged.
+
+`demo --approve` stands in for the user at the ask step: the
+poisoned run's send then goes through (`poisoned_sent` is `true` in
+`--json`), showing what an approved dispatch looks like instead of
+the default declined path.
 
 Runnable examples ship in [`examples/`](examples/): a plan that
 exercises every step type (bind/call/extract/branch/interpolate/ask),
@@ -178,7 +184,7 @@ also provides a `camelguard` console script with the same commands.
 python -m unittest discover -s tests
 ```
 
-114 deterministic tests, no live LLM: validator rejections, tag
+116 deterministic tests, no live LLM: validator rejections, tag
 propagation, each policy rule with a paired safe control, extract
 schema failure, undeclared-tool defaults, planner JSON round-trip
 and rejection cases, TOML policy config (allow rules cannot weaken
