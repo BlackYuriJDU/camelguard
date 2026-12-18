@@ -3,7 +3,7 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
-## [Unreleased]
+## [0.10.18] - 2026-12-17
 
 ### Fixed
 - Plan validation rejects an interpolate step whose declared
