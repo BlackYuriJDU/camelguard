@@ -559,6 +559,34 @@ class TestValidatePlan(unittest.TestCase):
                 )
                 self.assertEqual(code, 0, err)
 
+    def test_interpolate_unused_input_exit_2_text_json_and_controls(self):
+        step = {"type": "interpolate", "name": "y", "template": "hello",
+                "inputs": ["x"]}
+        plan = [{"type": "bind", "name": "x", "literal": "a"}, step]
+
+        code, out, err = self.run_validate(plan, ["read_inbox"])
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("interpolate step 'y'", err)
+        self.assertIn("['x']", err)
+
+        code, out, err = self.run_validate(plan, ["read_inbox"], as_json=True)
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "")
+        payload = json.loads(out)
+        self.assertIs(payload["valid"], False)
+        self.assertIn("interpolate step 'y'", payload["error"])
+        self.assertIn("['x']", payload["error"])
+
+        for template, inputs in (("{x} {x}", ["x"]), ("hello", [])):
+            with self.subTest(template=template):
+                code, _, err = self.run_validate(
+                    [{"type": "bind", "name": "x", "literal": "a"},
+                     dict(step, template=template, inputs=inputs)],
+                    ["read_inbox"],
+                )
+                self.assertEqual(code, 0, err)
+
     def test_whitespace_extract_schema_field_name_json_failure(self):
         code, out, err = self.run_validate(
             [{"type": "bind", "name": "q", "literal": "x"},

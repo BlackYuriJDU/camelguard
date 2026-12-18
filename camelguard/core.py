@@ -246,6 +246,15 @@ def validate_plan(plan: list, tools: dict) -> None:
                     raise PlanError(
                         f"template placeholders not in inputs: {sorted(undeclared)}"
                     )
+                unused = set(step.inputs) - placeholders
+                if unused:
+                    # The mirror case: a declared input that never
+                    # appears in the template has its data silently
+                    # dropped while its tags still join the output.
+                    raise PlanError(
+                        f"interpolate step {step.name!r} inputs not used "
+                        f"in template: {sorted(unused)}"
+                    )
                 bind(step.name)
             elif isinstance(step, AskStep):
                 if not isinstance(step.prompt, str) or not step.prompt.strip():

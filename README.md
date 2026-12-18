@@ -173,7 +173,12 @@ argument, and a `count_gt` branch rejects a negative `arg`, since
 and positive thresholds stay valid), and a `matches_regex` branch
 rejects an empty `arg`, since an empty regex matches every value
 (non-empty patterns that can match empty text, like `a*`, stay
-valid). `--json` prints `{"valid": true, "steps": N, "tools":
+valid). An interpolate step whose declared `inputs` include a name
+that never appears as a `{placeholder}` in the template is rejected
+with exit 2 naming the step and the unused input, since that input's
+data would be silently dropped while its tags still join the output
+(every declared input used at least once, repeats fine, and a plain
+template with no inputs stay valid). `--json` prints `{"valid": true, "steps": N, "tools":
 [...]}` on success and `{"valid": false, "error": "<message>"}` on
 stdout for an invalid plan or tool set (same for `check-policy`:
 invalid or weakening policy), so a CI step piping input in can
@@ -209,7 +214,7 @@ also provides a `camelguard` console script with the same commands.
 python -m unittest discover -s tests
 ```
 
-147 deterministic tests, no live LLM: validator rejections, tag
+149 deterministic tests, no live LLM: validator rejections, tag
 propagation, each policy rule with a paired safe control, extract
 schema failure, undeclared-tool defaults, planner JSON round-trip
 and rejection cases, TOML policy config (allow rules cannot weaken

@@ -144,6 +144,23 @@ class ValidatorTests(unittest.TestCase):
         with self.assertRaises(PlanError):
             validate_plan(plan, {})
 
+    def test_interpolate_rejects_unused_inputs_and_preserves_controls(self):
+        with self.assertRaisesRegex(
+            PlanError, r"interpolate step 'y' inputs not used in template: \['x'\]"
+        ):
+            validate_plan([
+                BindLiteral("x", Literal("a")),
+                InterpolateStep(name="y", template="hello", inputs=("x",)),
+            ], {})
+        # Every declared input used at least once (repeats fine), and a
+        # plain template with no inputs, both stay valid.
+        for template, inputs in (("{x} {x}", ("x",)), ("hello", ())):
+            with self.subTest(template=template):
+                validate_plan([
+                    BindLiteral("x", Literal("a")),
+                    InterpolateStep(name="y", template=template, inputs=inputs),
+                ], {})
+
     def test_branch_binding_does_not_leak_to_else_arm(self):
         tool, _ = counting_tool()
         plan = [

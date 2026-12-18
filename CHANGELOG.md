@@ -3,6 +3,18 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- Plan validation rejects an interpolate step whose declared
+  `inputs` include a name that never appears as a `{placeholder}`
+  in the template, naming the step and the unused input(s) before
+  execution: the unused input's data was silently dropped while
+  its tags still joined the output. Every declared input used at
+  least once (repeats fine) and a plain template with no inputs
+  stay valid. Text and structured JSON failures both exit 2.
+  Closes #43.
+
 ## [0.10.17] - 2026-12-17
 
 ### Fixed
