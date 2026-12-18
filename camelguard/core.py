@@ -238,6 +238,17 @@ def validate_plan(plan: list, tools: dict) -> None:
                 for fname in step.schema:
                     bind(f"{step.name}.{fname}")
             elif isinstance(step, InterpolateStep):
+                seen_inputs: set[str] = set()
+                dup_inputs: set[str] = set()
+                for name in step.inputs:
+                    if name in seen_inputs:
+                        dup_inputs.add(name)
+                    seen_inputs.add(name)
+                if dup_inputs:
+                    raise PlanError(
+                        f"interpolate step {step.name!r} has duplicate "
+                        f"input(s): {sorted(dup_inputs)}"
+                    )
                 for name in step.inputs:
                     need(name)
                 placeholders = set(re.findall(r"\{([^{}]+)\}", step.template))
@@ -261,6 +272,17 @@ def validate_plan(plan: list, tools: dict) -> None:
                     raise PlanError(
                         f"ask step {step.name!r} prompt must be a non-empty, "
                         f"non-whitespace string, got {step.prompt!r}"
+                    )
+                seen_inputs = set()
+                dup_inputs = set()
+                for name in step.inputs:
+                    if name in seen_inputs:
+                        dup_inputs.add(name)
+                    seen_inputs.add(name)
+                if dup_inputs:
+                    raise PlanError(
+                        f"ask step {step.name!r} has duplicate "
+                        f"input(s): {sorted(dup_inputs)}"
                     )
                 for name in step.inputs:
                     need(name)

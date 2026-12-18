@@ -587,6 +587,49 @@ class TestValidatePlan(unittest.TestCase):
                 )
                 self.assertEqual(code, 0, err)
 
+    def test_duplicate_interpolate_and_ask_inputs_exit_2_text_json_and_controls(self):
+        cases = [
+            (
+                "interpolate step 'y'",
+                {"type": "interpolate", "name": "y", "template": "{x}",
+                 "inputs": ["x", "x"]},
+            ),
+            (
+                "ask step 'y'",
+                {"type": "ask", "name": "y", "prompt": "ok?",
+                 "inputs": ["x", "x"]},
+            ),
+        ]
+        for label, step in cases:
+            with self.subTest(step=label):
+                plan = [{"type": "bind", "name": "x", "literal": "a"}, step]
+                code, out, err = self.run_validate(plan, ["read_inbox"])
+                self.assertEqual(code, 2)
+                self.assertEqual(out, "")
+                self.assertIn(label, err)
+                self.assertIn("['x']", err)
+
+                code, out, err = self.run_validate(
+                    plan, ["read_inbox"], as_json=True
+                )
+                self.assertEqual(code, 2)
+                self.assertEqual(err, "")
+                payload = json.loads(out)
+                self.assertIs(payload["valid"], False)
+                self.assertIn(label, payload["error"])
+                self.assertIn("['x']", payload["error"])
+
+        # Controls: distinct inputs and repeated template placeholder stay valid.
+        control_plan = [
+            {"type": "bind", "name": "x", "literal": "a"},
+            {"type": "bind", "name": "z", "literal": "b"},
+            {"type": "interpolate", "name": "y1", "template": "{x} {x} {z}",
+             "inputs": ["x", "z"]},
+            {"type": "ask", "name": "y2", "prompt": "ok?", "inputs": ["x", "z"]},
+        ]
+        code, _, err = self.run_validate(control_plan, ["read_inbox"])
+        self.assertEqual(code, 0, err)
+
     def test_whitespace_extract_schema_field_name_json_failure(self):
         code, out, err = self.run_validate(
             [{"type": "bind", "name": "q", "literal": "x"},

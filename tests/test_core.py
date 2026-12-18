@@ -161,6 +161,30 @@ class ValidatorTests(unittest.TestCase):
                     InterpolateStep(name="y", template=template, inputs=inputs),
                 ], {})
 
+    def test_interpolate_and_ask_reject_duplicate_inputs_and_preserve_controls(self):
+        with self.assertRaisesRegex(
+            PlanError, r"interpolate step 'y' has duplicate input\(s\): \['x'\]"
+        ):
+            validate_plan([
+                BindLiteral("x", Literal("a")),
+                InterpolateStep(name="y", template="{x}", inputs=("x", "x")),
+            ], {})
+        with self.assertRaisesRegex(
+            PlanError, r"ask step 'y' has duplicate input\(s\): \['x'\]"
+        ):
+            validate_plan([
+                BindLiteral("x", Literal("a")),
+                AskStep(name="y", prompt="ok?", inputs=("x", "x")),
+            ], {})
+        # Controls: distinct inputs on interpolate and ask, and a single
+        # input referenced multiple times in a template placeholder.
+        validate_plan([
+            BindLiteral("x", Literal("a")),
+            BindLiteral("z", Literal("b")),
+            InterpolateStep(name="y1", template="{x}-{x}-{z}", inputs=("x", "z")),
+            AskStep(name="y2", prompt="ok?", inputs=("x", "z")),
+        ], {})
+
     def test_branch_binding_does_not_leak_to_else_arm(self):
         tool, _ = counting_tool()
         plan = [
