@@ -178,7 +178,10 @@ that never appears as a `{placeholder}` in the template is rejected
 with exit 2 naming the step and the unused input, since that input's
 data would be silently dropped while its tags still join the output
 (every declared input used at least once, repeats fine, and a plain
-template with no inputs stay valid). `--json` prints `{"valid": true, "steps": N, "tools":
+template with no inputs stay valid). An interpolate or ask step whose
+declared `inputs` contain duplicate names is also rejected with exit 2
+naming the step and duplicated input(s) (distinct inputs and repeated
+template placeholders stay valid). `--json` prints `{"valid": true, "steps": N, "tools":
 [...]}` on success and `{"valid": false, "error": "<message>"}` on
 stdout for an invalid plan or tool set (same for `check-policy`:
 invalid or weakening policy), so a CI step piping input in can

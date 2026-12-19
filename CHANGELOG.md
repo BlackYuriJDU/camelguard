@@ -3,6 +3,15 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- Plan validation rejects an interpolate or ask step whose declared
+  `inputs` contain a duplicate name, naming the step and duplicated
+  input(s) before execution. Distinct inputs and a single input used
+  more than once as a template placeholder stay valid. Text and
+  structured JSON failures both exit 2. Closes #44.
+
 ## [0.10.18] - 2026-12-17
 
 ### Fixed
