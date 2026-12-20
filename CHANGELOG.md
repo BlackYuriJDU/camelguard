@@ -3,6 +3,16 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- Plan validation rejects an interpolate step whose template is
+  empty or whitespace-only, naming the step and template before
+  execution: the step bound a blank string and carried no data
+  from any input. Plain templates, placeholders, and spaces around
+  real text or a placeholder stay valid. Text and structured JSON
+  failures both exit 2. Closes #46.
+
 ## [0.10.19] - 2026-12-18
 
 ### Fixed

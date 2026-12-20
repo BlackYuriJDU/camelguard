@@ -113,9 +113,14 @@ def _parse_step(raw):
             schema=dict(schema),
         )
     if kind == "interpolate":
+        # An empty template is left for validate_plan, which rejects
+        # it naming the step, like a whitespace-only template.
+        template = raw.get("template")
+        if not isinstance(template, str):
+            raise PlanError("interpolate step: template must be a string")
         return InterpolateStep(
             name=_require_str(raw, "name"),
-            template=_require_str(raw, "template"),
+            template=template,
             inputs=_str_list(raw, "inputs"),
         )
     if kind == "ask":

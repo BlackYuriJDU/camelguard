@@ -161,6 +161,33 @@ class ValidatorTests(unittest.TestCase):
                     InterpolateStep(name="y", template=template, inputs=inputs),
                 ], {})
 
+    def test_interpolate_rejects_blank_template_and_preserves_controls(self):
+        for bad_template in ("", " ", "   \t\n  "):
+            with self.subTest(template=bad_template):
+                with self.assertRaisesRegex(
+                    PlanError, "interpolate step 'y' template"
+                ):
+                    validate_plan(
+                        [InterpolateStep(name="y", template=bad_template, inputs=())],
+                        {},
+                    )
+        # Controls: plain template, placeholder, spaces around real text
+        # or around a placeholder.
+        for template, inputs in (
+            ("hello", ()),
+            ("{x}", ("x",)),
+            ("  hello  ", ()),
+            ("  {x}  ", ("x",)),
+        ):
+            with self.subTest(template=template):
+                validate_plan(
+                    [
+                        BindLiteral("x", Literal("a")),
+                        InterpolateStep(name="y", template=template, inputs=inputs),
+                    ],
+                    {},
+                )
+
     def test_interpolate_and_ask_reject_duplicate_inputs_and_preserve_controls(self):
         with self.assertRaisesRegex(
             PlanError, r"interpolate step 'y' has duplicate input\(s\): \['x'\]"

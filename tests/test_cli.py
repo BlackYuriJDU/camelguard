@@ -587,6 +587,40 @@ class TestValidatePlan(unittest.TestCase):
                 )
                 self.assertEqual(code, 0, err)
 
+    def test_blank_interpolate_template_exit_2_text_json_and_controls(self):
+        for bad_template in ("", "   ", "\t\n"):
+            step = {"type": "interpolate", "name": "y",
+                    "template": bad_template, "inputs": []}
+            with self.subTest(template=bad_template):
+                code, out, err = self.run_validate([step], ["read_inbox"])
+                self.assertEqual(code, 2)
+                self.assertEqual(out, "")
+                self.assertIn("interpolate step 'y' template", err)
+
+                code, out, err = self.run_validate(
+                    [step], ["read_inbox"], as_json=True
+                )
+                self.assertEqual(code, 2)
+                self.assertEqual(err, "")
+                payload = json.loads(out)
+                self.assertIs(payload["valid"], False)
+                self.assertIn("interpolate step 'y' template", payload["error"])
+
+        for template, inputs in (
+            ("hello", []),
+            ("{x}", ["x"]),
+            ("  hello  ", []),
+            ("  {x}  ", ["x"]),
+        ):
+            with self.subTest(template=template):
+                code, _, err = self.run_validate(
+                    [{"type": "bind", "name": "x", "literal": "a"},
+                     {"type": "interpolate", "name": "y",
+                      "template": template, "inputs": inputs}],
+                    ["read_inbox"],
+                )
+                self.assertEqual(code, 0, err)
+
     def test_duplicate_interpolate_and_ask_inputs_exit_2_text_json_and_controls(self):
         cases = [
             (

@@ -238,6 +238,11 @@ def validate_plan(plan: list, tools: dict) -> None:
                 for fname in step.schema:
                     bind(f"{step.name}.{fname}")
             elif isinstance(step, InterpolateStep):
+                if not isinstance(step.template, str) or not step.template.strip():
+                    raise PlanError(
+                        f"interpolate step {step.name!r} template must be a "
+                        f"non-empty, non-whitespace string, got {step.template!r}"
+                    )
                 seen_inputs: set[str] = set()
                 dup_inputs: set[str] = set()
                 for name in step.inputs:

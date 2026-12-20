@@ -181,7 +181,12 @@ data would be silently dropped while its tags still join the output
 template with no inputs stay valid). An interpolate or ask step whose
 declared `inputs` contain duplicate names is also rejected with exit 2
 naming the step and duplicated input(s) (distinct inputs and repeated
-template placeholders stay valid). `--json` prints `{"valid": true, "steps": N, "tools":
+template placeholders stay valid). An interpolate step whose
+template is empty or whitespace-only is likewise rejected with
+exit 2 naming the step and template, since it binds a blank string
+and carries no data from any input (plain templates, placeholders,
+and spaces around real text or a placeholder stay valid; bind a
+blank literal directly if one is really wanted). `--json` prints `{"valid": true, "steps": N, "tools":
 [...]}` on success and `{"valid": false, "error": "<message>"}` on
 stdout for an invalid plan or tool set (same for `check-policy`:
 invalid or weakening policy), so a CI step piping input in can
