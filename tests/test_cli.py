@@ -409,7 +409,7 @@ class TestValidatePlan(unittest.TestCase):
         self.assertIn("team", payload["error"])
 
     def test_whitespace_ask_prompt_exit_2(self):
-        for bad_prompt in ("   ", "\t\n"):
+        for bad_prompt in ("", "   ", "\t\n"):
             plan = [
                 {"type": "bind", "name": "x", "literal": "a"},
                 {"type": "ask", "name": "ok", "prompt": bad_prompt, "inputs": ["x"]},
@@ -430,16 +430,20 @@ class TestValidatePlan(unittest.TestCase):
                 self.assertEqual(code, 0, err)
 
     def test_whitespace_ask_prompt_json_failure(self):
-        plan = [
-            {"type": "bind", "name": "x", "literal": "a"},
-            {"type": "ask", "name": "ok", "prompt": "   ", "inputs": ["x"]},
-        ]
-        code, out, err = self.run_validate(plan, ["read_inbox"], as_json=True)
-        self.assertEqual(code, 2)
-        self.assertEqual(err, "")
-        payload = json.loads(out)
-        self.assertIs(payload["valid"], False)
-        self.assertIn("ask step 'ok' prompt", payload["error"])
+        for bad_prompt in ("", "   "):
+            plan = [
+                {"type": "bind", "name": "x", "literal": "a"},
+                {"type": "ask", "name": "ok", "prompt": bad_prompt, "inputs": ["x"]},
+            ]
+            with self.subTest(prompt=bad_prompt):
+                code, out, err = self.run_validate(
+                    plan, ["read_inbox"], as_json=True
+                )
+                self.assertEqual(code, 2)
+                self.assertEqual(err, "")
+                payload = json.loads(out)
+                self.assertIs(payload["valid"], False)
+                self.assertIn("ask step 'ok' prompt", payload["error"])
 
     def test_empty_plan_and_both_empty_branch_exit_2(self):
         branch = {"type": "branch", "predicate": "is_empty", "name": "x",

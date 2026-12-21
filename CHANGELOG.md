@@ -3,6 +3,16 @@
 All notable changes to camelguard. Format follows Keep a Changelog;
 versions follow semver over the public API in `camelguard/__init__.py`.
 
+## [Unreleased]
+
+### Fixed
+- `validate-plan` now leaves an empty `ask` prompt to
+  `validate_plan` (matching `interpolate` templates and
+  whitespace-only prompts), so empty `ask` prompts are rejected
+  with exit 2 naming the step and prompt in both text and
+  structured JSON modes. Normal prompts and spaces around real
+  text stay valid. Closes #47.
+
 ## [0.10.20] - 2026-12-19
 
 ### Fixed

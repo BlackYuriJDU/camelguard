@@ -164,7 +164,7 @@ already bound in the visible scope (on bind, call, extract,
 interpolate, or ask steps) is rejected with exit 2 naming the
 duplicate; a branch whose two arms each bind the same new name
 still validates per the both-arms rule. An `ask` step whose prompt
-is whitespace-only is likewise rejected with exit 2 naming the step
+is empty or whitespace-only is likewise rejected with exit 2 naming the step
 and prompt, so a human approver is never shown a blank prompt (normal
 prompts, including spaces around real text, stay valid). An `is_empty`
 branch rejects a non-null `arg`, since that predicate never reads an
