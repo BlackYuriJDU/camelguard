@@ -159,6 +159,12 @@ schema field name is rejected the same way, since field names
 become `<step>.<field>` bindings, and so is an empty or padded
 call argument name, which the tool handler matches exactly and
 would otherwise only fail (or be ignored) at execution time.
+References are checked the same way: an empty, whitespace-only,
+or whitespace-padded reference (a call argument `ref`, an extract
+`source`, or an interpolate/ask input) is rejected with exit 2
+naming the reference and the whitespace, since no binding can
+have that name; an unpadded name that is simply not bound still
+reports `unbound name`.
 Internal spaces stay part of the name. Rebinding a name that is
 already bound in the visible scope (on bind, call, extract,
 interpolate, or ask steps) is rejected with exit 2 naming the
@@ -222,7 +228,7 @@ also provides a `camelguard` console script with the same commands.
 python -m unittest discover -s tests
 ```
 
-151 deterministic tests, no live LLM: validator rejections, tag
+156 deterministic tests, no live LLM: validator rejections, tag
 propagation, each policy rule with a paired safe control, extract
 schema failure, undeclared-tool defaults, planner JSON round-trip
 and rejection cases, TOML policy config (allow rules cannot weaken
